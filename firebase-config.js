@@ -1,4 +1,4 @@
-// Configuración de tu app web de Firebase (proyecto dchippity)
+// Firebase web app config (project dchippity)
 window.FIREBASE_CONFIG = {
   apiKey: "AIzaSyAabpftUm4yUIXcmlW-g1zUBe9Xxjj3K8Y",
   authDomain: "dchippity.firebaseapp.com",
@@ -9,10 +9,10 @@ window.FIREBASE_CONFIG = {
   measurementId: "G-1JRM802GBC"
 };
 
-// Tu correo de Google: único que puede editar y aceptar códigos.
-// Debe ser el mismo que pongas en firestore.rules.
+// Your Google email: the only one who can edit and accept codes.
+// Must match the one in firestore.rules.
 window.ADMIN_EMAIL = "tempmailrhc@gmail.com";
 
-// Cuenta compartida del equipo (la creas tú en Firebase > Authentication > Usuarios).
-// El correo es inventado; la contraseña NO va aquí: la escribe cada persona al entrar.
+// Shared team account (created in Firebase > Authentication > Users).
+// The email is made up; the password does NOT go here: each person types it on entry.
 window.SHARED_EMAIL = "equipo@answerlog.app";

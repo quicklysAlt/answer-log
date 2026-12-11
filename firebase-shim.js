@@ -1,5 +1,5 @@
-// Sustituye window.claude.use("db" | "assets" | "user") con Firebase.
-// Acceso: contraseña compartida del equipo (cuenta de correo/contraseña) o Google del administrador.
+// Replaces window.claude.use("db" | "assets" | "user") with Firebase.
+// Access: shared team password (email/password account) or the admin's Google account.
 (function () {
   var cfg = window.FIREBASE_CONFIG || {};
   firebase.initializeApp(cfg);
@@ -12,14 +12,14 @@
   var uid;
   try { uid = localStorage.getItem("answerlog-uid"); if (!uid) { uid = "u" + Math.random().toString(36).slice(2, 12); localStorage.setItem("answerlog-uid", uid); } } catch (e) { uid = "u" + Math.random().toString(36).slice(2, 12); }
 
-  // Imagen -> data URL que cabe en un documento de Firestore (< ~900 KB)
+  // Image -> data URL that fits in a Firestore document (< ~900 KB)
   function toDataUrl(file) {
     return new Promise(function (resolve, reject) {
       var url = URL.createObjectURL(file), img = new Image();
       img.onload = function () {
         var sizes = [1600, 1200, 900, 600, 400, 256], i = 0;
         (function attempt() {
-          if (i >= sizes.length) { URL.revokeObjectURL(url); return reject(new Error("La imagen es demasiado grande.")); }
+          if (i >= sizes.length) { URL.revokeObjectURL(url); return reject(new Error("The image is too large.")); }
           var m = sizes[i++], k = Math.min(1, m / Math.max(img.width, img.height));
           var c = document.createElement("canvas");
           c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
@@ -34,12 +34,12 @@
           attempt();
         })();
       };
-      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error("No se pudo leer la imagen.")); };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error("Could not read the image.")); };
       img.src = url;
     });
   }
 
-  // Pantalla de contraseña (se muestra si no hay sesión)
+  // Password screen (shown when signed out)
   var gateShown = false;
   function showGate() {
     if (gateShown) return; gateShown = true;
@@ -51,9 +51,9 @@
       f.style.cssText = "display:flex;flex-direction:column;gap:10px;width:min(300px,86vw)";
       var h = document.createElement("div"); h.textContent = "Answer log"; h.style.cssText = "font-size:1.2rem;text-align:center";
       var i = document.createElement("input");
-      i.type = "password"; i.placeholder = "Contraseña"; i.autocomplete = "current-password"; i.setAttribute("aria-label", "Contraseña");
+      i.type = "password"; i.placeholder = "Password"; i.autocomplete = "current-password"; i.setAttribute("aria-label", "Password");
       i.style.cssText = "background:#13100D;color:" + C + ";border:1px solid " + B + ";border-radius:5px;padding:9px;font-size:1rem";
-      var b = document.createElement("button"); b.type = "submit"; b.textContent = "Entrar";
+      var b = document.createElement("button"); b.type = "submit"; b.textContent = "Enter";
       b.style.cssText = "background:#13100D;color:" + C + ";border:1px solid " + B + ";border-radius:5px;padding:9px;font-size:1rem;cursor:pointer";
       var m = document.createElement("div"); m.setAttribute("role", "status"); m.style.cssText = "min-height:1.2em;font-size:.85rem;text-align:center;color:#d9886b";
       var g = document.createElement("button"); g.type = "button"; g.textContent = "Admin";
@@ -70,15 +70,15 @@
           .catch(function (er) {
             b.disabled = false;
             var c = er && er.code || "";
-            m.textContent = c === "auth/too-many-requests" ? "Demasiados intentos. Espera un momento." :
-              /invalid-credential|wrong-password|invalid-login|user-not-found|invalid-email/.test(c) ? "Contraseña incorrecta." :
-              (er && er.message) || "No se pudo entrar.";
+            m.textContent = c === "auth/too-many-requests" ? "Too many attempts. Wait a moment." :
+              /invalid-credential|wrong-password|invalid-login|user-not-found|invalid-email/.test(c) ? "Wrong password." :
+              (er && er.message) || "Could not sign in.";
           });
       });
       g.addEventListener("click", function () {
         auth.signInWithPopup(new firebase.auth.GoogleAuthProvider())
           .then(function () { location.reload(); })
-          .catch(function (er) { m.textContent = (er && er.message) || "No se pudo iniciar sesión."; });
+          .catch(function (er) { m.textContent = (er && er.message) || "Could not sign in."; });
       });
     }
     if (document.body) build(); else window.addEventListener("DOMContentLoaded", build);
@@ -95,22 +95,22 @@
         };
         if (name === "db") return fs;
         if (name === "assets") return { upload: function (f) { return toDataUrl(f).then(function (d) { return { id: d }; }); } };
-        throw new Error("Capacidad desconocida: " + name);
+        throw new Error("Unknown capability: " + name);
       });
     }
   };
 
-  // Botón discreto de administrador (arriba a la derecha)
+  // Discreet admin button (top right)
   window.addEventListener("DOMContentLoaded", function () {
     var b = document.createElement("button");
     b.type = "button";
     b.style.cssText = "position:fixed;top:calc(6px + env(safe-area-inset-top,0px));right:8px;z-index:50;background:none;color:#745F48;border:0;font:0.7rem Helvetica,Arial,sans-serif;cursor:pointer;opacity:.7";
     ready.then(function (u) {
-      b.textContent = isAdmin(u) ? "Admin · salir" : "Admin";
+      b.textContent = isAdmin(u) ? "Admin · sign out" : "Admin";
       b.onclick = function () {
         (isAdmin(u) ? auth.signOut() : auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()))
           .then(function () { location.reload(); })
-          .catch(function (e) { alert(e && e.message ? e.message : "No se pudo iniciar sesión."); });
+          .catch(function (e) { alert(e && e.message ? e.message : "Could not sign in."); });
       };
     });
     document.body.appendChild(b);
