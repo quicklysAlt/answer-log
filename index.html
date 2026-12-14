@@ -588,16 +588,17 @@
     if (board) applyBoard(); else applyGrid();
   }
   /* ---------- export codes ---------- */
-  function exportText(u) {
-    var title = u === "hippity" ? "Hippity" : "DEF CON " + u.slice(2) + " (" + year(+u.slice(2)) + ")";
-    var lines = [title], unver = false;
-    for (var s = base(u); s < base(u) + TOTAL[u]; s++) {
-      var r = codes[u + "-" + s];
-      if (r && r.code) { lines.push("#" + s + "  " + r.code + (r.verified ? "" : "  (?)")); if (!r.verified) unver = true; }
-    }
-    if (lines.length === 1) lines.push("(no codes yet)");
-    if (unver) lines.push("(?) = not verified yet");
-    return "```\n" + lines.join("\n") + "\n```";
+  function exportAll() {
+    var blocks = [];
+    ids().forEach(function (u) {
+      var lines = ["# " + (u === "hippity" ? "Hippity" : "DC" + u.slice(2))];
+      for (var s = base(u); s < base(u) + TOTAL[u]; s++) {
+        var r = codes[u + "-" + s];
+        if (r && r.code) lines.push(r.code);
+      }
+      if (lines.length > 1) blocks.push(lines.join("\n"));
+    });
+    return blocks.join("\n\n");
   }
   function copyText(t) {
     if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t);
@@ -607,7 +608,7 @@
     });
   }
   $("copyBtn").addEventListener("click", function () {
-    var btn = this, t = exportText(current || "dc" + FIRST), long = t.length > 1990;
+    var btn = this, t = exportAll(), long = t.length > 1990;
     copyText(t).then(function () { btn.textContent = long ? "Copied (over 2000 characters)" : "Copied!"; }, function () { btn.textContent = "Could not copy"; });
     setTimeout(function () { btn.textContent = "Export codes"; }, 2200);
   });
