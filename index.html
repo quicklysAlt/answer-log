@@ -121,8 +121,8 @@
   .pending6:focus-within { opacity: 1; }
 
   .slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px 18px; }
-  .slot { display: grid; grid-template-columns: 26px minmax(0, 1fr) 40px; gap: 8px; align-items: center; }
-  .slot.hasicon { grid-template-columns: 26px 38px minmax(0, 1fr) 40px; }
+  .slot { display: grid; grid-template-columns: 26px minmax(0, 1fr) 40px 34px; gap: 8px; align-items: center; }
+  .slot.hasicon { grid-template-columns: 26px 38px minmax(0, 1fr) 40px 34px; }
   .sico { width: 38px; height: 38px; object-fit: cover; border: 1px solid #745F48; border-radius: 5px; background: #352D24; cursor: pointer; }
   .slot .idx { text-align: right; color: var(--gold); font-variant-numeric: tabular-nums; }
   .slot .minerval-input { margin: 0; font-size: 17px; }
@@ -177,6 +177,22 @@
   .sthumb { display: flex; flex-direction: column; align-items: center; gap: 3px; color: inherit; text-decoration: none; font-size: 0.75rem; }
   .sthumb img { height: 96px; width: auto; max-width: 160px; object-fit: contain; border: 1px solid var(--line); border-radius: 4px; background: #fff; }
   .sthumb:hover img { border-color: var(--gold); }
+  .solbtn { font: inherit; font-size: 0.85rem; line-height: 1; color: var(--text); background: none; border: 1px solid var(--line); border-radius: 4px; padding: 7px 0; width: 100%; cursor: pointer; opacity: 0.55; }
+  .solbtn.has { color: var(--gold); border-color: var(--gold); opacity: 1; }
+  .solbtn:hover { background: var(--raised); opacity: 1; }
+  .solrow { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin: 14px 0 0; font-size: 0.85rem; color: var(--gold); }
+  .solrow .solbtn { width: auto; padding: 5px 10px; }
+  .solov { position: fixed; inset: 0; z-index: 30; background: rgba(0, 0, 0, 0.9); display: flex; align-items: center; justify-content: center; padding: 3vh 3vw; }
+  .solov[hidden] { display: none; }
+  .solbox { width: min(640px, 100%); max-height: 94vh; overflow-y: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px 16px; color: var(--text); }
+  .solhead { display: flex; justify-content: space-between; align-items: center; gap: 10px; color: var(--gold); }
+  .solans { margin: 10px 0 0; } .solans code { color: var(--gold); overflow-wrap: anywhere; }
+  .soltext { margin: 12px 0 0; line-height: 1.5; overflow-wrap: anywhere; white-space: normal; }
+  .soltext a { color: var(--gold); }
+  .solhint { margin: 0 0 8px; font-size: 0.85rem; opacity: 0.85; }
+  .solbox textarea, .solbox .field { width: 100%; margin: 0 0 8px; }
+  .solact { display: flex; gap: 10px; align-items: center; }
+  .sugx { flex-basis: 100%; font-size: 0.85rem; opacity: 0.9; overflow-wrap: anywhere; white-space: pre-wrap; }
   .head h2 a { color: inherit; text-decoration: none; border-bottom: 1px dotted var(--line); }
   .head h2 a:hover { border-bottom-style: solid; }
   @media (prefers-reduced-motion: reduce) { .card3d, .card3d.slow { transition-duration: 0.01s; } }
@@ -402,6 +418,7 @@
   }
   function buildBoard(dc) {
     var view = $("view"); view.textContent = "";
+    solBtns = [];
     var b = { dc: dc, inputs: {}, counts: {}, icon: {}, texts: {}, verified: {} };
 
     var title = h("div", { class: "head" }, [h("h2", {}, [titleLink("dc" + dc)]), h("span", { text: year(dc) + " · " + TOTAL["dc" + dc] + " puzzles" })]);
@@ -410,6 +427,7 @@
     b.root = holder;
     view.appendChild(title); view.appendChild(cardEl("dc" + dc)); view.appendChild(b.bar); view.appendChild(holder);
     view.appendChild(h("p", { class: "legend", text: "Click a counter to mark that code verified. Click an icon to open the full puzzle." }));
+    view.appendChild(solRow("dc" + dc, 1, 6));
     view.appendChild(h("p", { class: "msg", id: "msg", role: "status" }));
 
     for (var s = 1; s <= 6; s++) (function (s) {
@@ -536,6 +554,7 @@
   function buildGrid(u) {
     var n = TOTAL[u], sp = SPECIAL[u], num = u === "hippity" ? 0 : sp ? -1 : +u.slice(2);
     var view = $("view"); view.textContent = "";
+    solBtns = [];
     var g = { u: u, n: n, b: base(u), inputs: {}, counts: {}, verified: {} };
     view.appendChild(h("div", { class: "head" }, [h("h2", {}, [titleLink(u)]), h("span", { text: (sp ? (sp.year ? sp.year + " · " : "") : year(num) + " · ") + n + " puzzles" })]));
     g.bar = h("div", { class: "progress" }, [h("div"), h("span")]);
@@ -567,7 +586,7 @@
       });
       var ik = u + "-" + s, ico = null;
       if (ICONS[ik]) { ico = h("img", { class: "sico", src: ICONS[ik], alt: "Puzzle " + s + " icon" }); ico.addEventListener("click", function () { openViewerKey(u + "-" + s); }); }
-      wrap.appendChild(h("div", { class: ico ? "slot hasicon" : "slot" }, [h("span", { class: "idx", text: String(s) }), ico, inp, cnt]));
+      wrap.appendChild(h("div", { class: ico ? "slot hasicon" : "slot" }, [h("span", { class: "idx", text: String(s) }), ico, inp, cnt, solBtn(u, s)]));
     })(s);
     view.appendChild(wrap);
     view.appendChild(h("p", { class: "legend", text: "Click a counter to mark that code verified. The number is how many characters are left." }));
@@ -611,6 +630,109 @@
 
   /* ---------- suggestions ---------- */
   var sugg = {}, me = null, isAdmin = false, suggBox = null, suggUnit = null;
+
+  /* ---------- solutions: a write-up for each puzzle (stored in notes/sol-<unit>-<slot>) ---------- */
+  var sols = {}, solBtns = [], solEl = null, solCur = null;
+  function solKey(u, s) { return u + "-" + s; }
+  function updateSolBtns() {
+    solBtns.forEach(function (x) {
+      var has = !!(sols[x.key] && sols[x.key].text);
+      x.el.classList.toggle("has", has);
+      x.el.title = has ? "See the solution" : (isAdmin ? "Add the solution" : "No solution yet. Suggest one");
+    });
+  }
+  function solBtn(u, s, label) {
+    var b = h("button", { type: "button", class: "solbtn", "aria-label": "Solution of puzzle " + s, text: label || "\uD83D\uDCD6" });
+    b.addEventListener("click", function () { openSol(u, s); });
+    solBtns.push({ key: solKey(u, s), el: b }); updateSolBtns();
+    return b;
+  }
+  function solRow(u, a, z) {
+    var row = h("div", { class: "solrow" }, [h("span", { text: "Solutions:" })]);
+    for (var s = a; s <= z; s++) row.appendChild(solBtn(u, s, "\uD83D\uDCD6 " + s));
+    return row;
+  }
+  function richText(text) {
+    var box = h("div", { class: "soltext" });
+    text.split("\n").forEach(function (line, i) {
+      if (i) box.appendChild(document.createElement("br"));
+      var re = /https?:\/\/[^\s<>"]+/g, last = 0, m;
+      while ((m = re.exec(line))) {
+        var url = m[0].replace(/[.,;:!?)]+$/, "");
+        if (m.index > last) box.appendChild(document.createTextNode(line.slice(last, m.index)));
+        box.appendChild(h("a", { href: url, target: "_blank", rel: "noopener", text: url }));
+        last = m.index + url.length; re.lastIndex = last;
+      }
+      if (last < line.length) box.appendChild(document.createTextNode(line.slice(last)));
+    });
+    return box;
+  }
+  function saveSol(u, s, text) {
+    var key = solKey(u, s); text = (text || "").trim();
+    if (text) sols[key] = { unit: u, slot: s, text: text }; else delete sols[key];
+    updateSolBtns(); renderSolModal();
+    return queue("sol" + key, function () {
+      return text ? db.doc("notes/sol-" + key).set({ unit: u, slot: s, text: text }) : db.doc("notes/sol-" + key).delete();
+    });
+  }
+  function closeSol() { if (solEl) solEl.hidden = true; solCur = null; }
+  function openSol(u, s) { solCur = { u: u, s: s }; renderSolModal(true); }
+  function renderSolModal(focus) {
+    if (!solCur) return;
+    if (!solEl) {
+      solEl = h("div", { class: "solov", role: "dialog", "aria-modal": "true", "aria-label": "Puzzle solution" });
+      solEl.addEventListener("click", function (e) { if (e.target === solEl) closeSol(); });
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape" && solCur) closeSol(); });
+      document.body.appendChild(solEl);
+    }
+    var u = solCur.u, s = solCur.s, key = solKey(u, s), r = codes[key] || {}, cur = (sols[key] || {}).text || "";
+    solEl.textContent = ""; solEl.hidden = false;
+    var box = h("div", { class: "solbox" });
+    var close = h("button", { type: "button", class: "link", text: "Close" });
+    close.addEventListener("click", closeSol);
+    box.appendChild(h("div", { class: "solhead" }, [h("strong", { text: "Puzzle " + s + " \u00B7 " + nameOf(u) }), close]));
+    if (r.code) box.appendChild(h("p", { class: "solans" }, [h("span", { text: "Answer: " }), h("code", { text: r.code })]));
+    box.appendChild(cur ? richText(cur) : h("p", { class: "empty", text: "No solution documented yet." }));
+    var note = h("p", { class: "msg", role: "status" });
+    if (isAdmin) {
+      box.appendChild(h("label", { class: "lbl", text: cur ? "Edit the solution" : "Write the solution" }));
+      var ta = h("textarea", { class: "field", rows: "8", maxlength: "6000", placeholder: "How this puzzle is solved...", "aria-label": "Solution text" });
+      ta.value = cur;
+      var save = h("button", { type: "button", class: "btn", text: "Save" });
+      save.addEventListener("click", function () { saveSol(u, s, ta.value); });
+      var row = h("div", { class: "solact" }, [save]);
+      if (cur) {
+        var del = h("button", { type: "button", class: "link danger", text: "Delete" });
+        del.addEventListener("click", function () { saveSol(u, s, ""); });
+        row.appendChild(del);
+      }
+      box.appendChild(ta); box.appendChild(row);
+    } else {
+      var hasCode = !!r.code;
+      box.appendChild(h("label", { class: "lbl", text: "Suggest a solution (an editor approves it)" }));
+      box.appendChild(h("p", { class: "solhint", text: hasCode ? "This puzzle already has its answer, so only the solution is needed." : "This puzzle has no answer yet. You can send the answer, the solution, or both." }));
+      var cd = hasCode ? null : h("input", { type: "text", class: "field", maxlength: "120", placeholder: "answer (optional)", autocomplete: "off", spellcheck: "false", "aria-label": "Suggested answer" });
+      var tb = h("textarea", { class: "field", rows: "6", maxlength: "4000", placeholder: "How it is solved...", "aria-label": "Suggested solution" });
+      var send = h("button", { type: "button", class: "btn", text: "Send" });
+      send.addEventListener("click", function () {
+        var c = cd ? cd.value.trim() : "", x = tb.value.trim();
+        if (!c && !x) { note.textContent = hasCode ? "Write the solution first." : "Write the answer or the solution first."; note.className = "msg err"; return; }
+        if (!me || !db) { note.textContent = "Could not send the suggestion."; note.className = "msg err"; return; }
+        var item = { u: u, s: s, t: Date.now() };
+        if (c) item.c = c;
+        if (x) item.x = x;
+        var items = suggItems(me).concat([item]).slice(-50);
+        sugg[me] = { items: items }; renderSugg(); saveSugg(me, items);
+        if (cd) cd.value = ""; tb.value = "";
+        note.textContent = "Suggestion sent."; note.className = "msg";
+      });
+      if (cd) box.appendChild(cd);
+      box.appendChild(tb); box.appendChild(h("div", { class: "solact" }, [send]));
+    }
+    box.appendChild(note);
+    solEl.appendChild(box);
+    if (focus) close.focus();
+  }
   function suggItems(o) { return ((sugg[o] || {}).items) || []; }
   function saveSugg(owner, items) { return queue("s" + owner, function () { return db.doc("suggestions/" + owner).set({ items: items }); }); }
   function dropSugg(owner, it) {
@@ -618,11 +740,14 @@
     sugg[owner] = { items: items }; renderSugg(); saveSugg(owner, items);
   }
   function acceptSugg(owner, it) {
-    var key = it.u + "-" + it.s;
-    if (codes[key] && codes[key].code) { setMsg("That slot already has a code.", true); return; }
-    var doc = it.u === "dc24" ? { dc: 24, slot: it.s } : { unit: it.u, slot: it.s };
-    doc.code = it.c; doc.verified = true;
-    queue("c" + key, function () { return db.doc("codes/" + key).set(doc); });
+    var key = it.u + "-" + it.s, hasCode = !!(codes[key] && codes[key].code);
+    if (it.c && hasCode && !it.x) { setMsg("That slot already has a code.", true); return; }
+    if (it.c && !hasCode) {
+      var doc = it.u === "dc24" ? { dc: 24, slot: it.s } : { unit: it.u, slot: it.s };
+      doc.code = it.c; doc.verified = true;
+      queue("c" + key, function () { return db.doc("codes/" + key).set(doc); });
+    }
+    if (it.x) { var cur = (sols[key] || {}).text || ""; saveSol(it.u, it.s, cur ? cur + "\n\n\u2014\n\n" + it.x : it.x); }
     dropSugg(owner, it);
   }
   function renderPending() {
@@ -647,7 +772,8 @@
     Object.keys(sugg).forEach(function (owner) {
       suggItems(owner).forEach(function (it) {
         if (it.u !== suggUnit) return; any = true;
-        var li = h("li", {}, [h("code", { text: "#" + it.s + "  " + it.c })]);
+        var li = h("li", {}, [h("code", { text: "#" + it.s + (it.c ? "  " + it.c : "") })]);
+        if (it.x) li.appendChild(h("div", { class: "sugx", title: it.x, text: "Solution: " + (it.x.length > 220 ? it.x.slice(0, 220) + "\u2026" : it.x) }));
         if (isAdmin) {
           var a = h("button", { class: "btn", type: "button", text: "Accept" });
           a.addEventListener("click", function () { acceptSugg(owner, it); });
@@ -749,6 +875,10 @@
       }, err);
     }
     db.collection("suggestions").onSnapshot(function (snap) { sugg = {}; snap.docs.forEach(function (d) { sugg[d.id] = d.data(); }); renderSugg(); }, function () {});
+    db.collection("notes").onSnapshot(function (snap) {
+      sols = {}; snap.docs.forEach(function (d) { if (d.id.indexOf("sol-") === 0) sols[d.id.slice(4)] = d.data(); });
+      updateSolBtns(); if (solCur && solEl && !solEl.contains(document.activeElement)) renderSolModal();
+    }, function () {});
     sub("codes", "codes", function (snap) { codes = {}; snap.docs.forEach(function (d) { codes[d.id] = d.data(); }); });
     sub("icons", "icons", function (snap) { icons = {}; snap.docs.forEach(function (d) { icons[d.id] = d.data(); }); });
   })();
