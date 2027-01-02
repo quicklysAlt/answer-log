@@ -7,7 +7,25 @@
   var auth = firebase.auth();
   var admin = String(window.ADMIN_EMAIL || "").toLowerCase();
   var sharedEmail = String(window.SHARED_EMAIL || "").toLowerCase();
-  var ready = new Promise(function (res) { var off = auth.onAuthStateChanged(function (u) { off(); res(u); }); });
+  // The page stays hidden until the admin or the team account is signed in
+  var hide = document.createElement("style");
+  hide.textContent = "html:not(.signed-in) .wrap{display:none}";
+  document.head.appendChild(hide);
+  function allowed(u) { return isAdmin(u) || !!(u && u.email && u.email.toLowerCase() === sharedEmail); }
+  // Any other account (a stranger's Google login) is signed out and treated as signed out
+  var ready = new Promise(function (res) {
+    var off = auth.onAuthStateChanged(function (u) {
+      off();
+      if (u && !allowed(u)) {
+        try { sessionStorage.setItem("answerlog-denied", "1"); } catch (e) {}
+        var out = function () { res(null); };
+        auth.signOut().then(out, out);
+        return;
+      }
+      if (u) document.documentElement.classList.add("signed-in");
+      res(u);
+    });
+  });
   function isAdmin(u) { return !!(u && u.email && u.emailVerified !== false && u.email.toLowerCase() === admin); }
   var uid;
   try { uid = localStorage.getItem("answerlog-uid"); if (!uid) { uid = "u" + Math.random().toString(36).slice(2, 12); localStorage.setItem("answerlog-uid", uid); } } catch (e) { uid = "u" + Math.random().toString(36).slice(2, 12); }
@@ -75,6 +93,7 @@
       f.appendChild(h); f.appendChild(n); f.appendChild(i); f.appendChild(b); f.appendChild(m); f.appendChild(g); o.appendChild(f);
       document.body.appendChild(o);
       i.focus();
+      try { if (sessionStorage.getItem("answerlog-denied")) { sessionStorage.removeItem("answerlog-denied"); m.textContent = "That account has no access."; } } catch (e) {}
       f.addEventListener("submit", function (e) {
         e.preventDefault();
         if (!i.value) return;
