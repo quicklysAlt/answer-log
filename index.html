@@ -608,7 +608,7 @@
   /* ---------- numbered grid (every edition except DC24, and Hippity) ---------- */
   /* ---------- replica of each year's real challenge page (ch/<unit>/index.html, shown in an iframe) ---------- */
   var REPLICA = {}, listMode = {}, replicaWins = {};
-  ["hippity", "dc25", "dc26", "dc27", "dc28", "dc29", "dc30", "dc31", "dc32", "dc33", "dc34"].forEach(function (u) { REPLICA[u] = 1; });
+  ["hippity", "dc25", "dc26", "dc27", "dc28", "dc29", "dc30", "dc31", "dc32", "dc33", "dc34"].forEach(function (u) { REPLICA[u] = 1; listMode[u] = true; /* list view by default */ });
   function writeCode(u, s, code, verified) {
     if (!db || !canWrite) return;
     var key = u + "-" + s, r = codes[key] || {};
