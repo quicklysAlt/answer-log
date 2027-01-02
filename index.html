@@ -416,31 +416,7 @@
       a.addEventListener("click", function (e) { e.preventDefault(); openViewerKey(k); });
       row.appendChild(a);
     });
-    if (isAdmin) {
-      var fi = h("input", { type: "file", accept: "image/*", multiple: "", class: "solfile", "aria-label": "Upload solved images" });
-      var msg = h("span", { class: "msg", role: "status" });
-      fi.addEventListener("change", function () { uploadSolved(Array.prototype.slice.call(fi.files || []), msg); });
-      row.appendChild(h("label", { class: "solhint" }, ["Upload solved images (any year, keep the file names)", fi, msg]));
-    }
-    row.style.display = any || isAdmin ? "" : "none";
-  }
-  function uploadSolved(files, msg) {
-    var keys = {}, done = 0, bad = [];
-    Object.keys(SOLVED).forEach(function (u) { SOLVED[u].forEach(function (p, i) { keys[p[1]] = "solved-" + u + "-" + i; }); });
-    msg.textContent = "Uploading\u2026";
-    files.reduce(function (chain, f) {
-      return chain.then(function () {
-        var k = keys[f.name];
-        if (!k) { bad.push(f.name); return; }
-        return new Promise(function (res, rej) {
-          var r = new FileReader(); r.onload = function () { res(r.result); }; r.onerror = rej; r.readAsDataURL(f);
-        }).then(function (url) { return db.collection("notes").doc(k).set({ data: url }); })
-          .then(function () { done++; }, function () { bad.push(f.name); });
-      });
-    }, Promise.resolve()).then(function () {
-      var t = done + " uploaded." + (bad.length ? " Not uploaded: " + bad.join(", ") : "");
-      Array.prototype.forEach.call(document.querySelectorAll("[data-solved] .msg"), function (m) { m.textContent = t; });
-    });
+    row.style.display = any ? "" : "none";
   }
   function solvedRow(u) {
     var row = h("div", { class: "solvedrow", "data-solved": u });
