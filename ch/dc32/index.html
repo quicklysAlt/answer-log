@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Raitlin&#039;s Challenge - DEF CON 32</title>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="The ninth annual puzzle challenge presented at DEF CON by the Illuminati Party®.">  <meta name="robots" content="noindex">  <link rel="stylesheet" href="css/mvl.style.css">
+<style>
+.puzzle-0   {background-image: url('includes/puzzle-0.jpg');}
+.puzzle-1   {background-image: url('includes/puzzle-1.png');}
+.puzzle-2   {background-image: url('includes/puzzle-2.png');}
+.puzzle-3   {background-image: url('includes/puzzle-3.jpg');}
+.puzzle-4   {background-image: url('includes/puzzle-4.jpg');}
+.puzzle-5   {background-image: url('includes/puzzle-5.jpg');}
+.puzzle-6   {background-image: url('includes/puzzle-6.jpg');}
+.puzzle-7   {background-image: url('includes/puzzle-7.jpg');}
+.puzzle-8   {background-image: url('includes/puzzle-8.jpg');}
+.puzzle-9   {background-image: url('includes/puzzle-9.jpg');}
+.puzzle-10  {background-image: url('includes/puzzle-10.jpg');}
+.puzzle-11  {background-image: url('includes/puzzle-11.png');}
+.puzzle-12  {background-image: url('includes/puzzle-12.jpg');}
+.puzzle-13  {background-image: url('includes/puzzle-13.jpg');}
+.puzzle-14  {background-image: url('includes/puzzle-14.jpg');}
+
+
+.rotate-button { position: absolute; background-position: center; background-repeat: no-repeat; background-size: contain; width: 100px; height: 100px; max-height: 12%; top: 20px; max-width: 13%; filter: saturate(60%); }
+.rotate-right { right: 0px; background-image: url('includes/rotate-right.png'); }
+.rotate-left { left: 0px;  background-image: url('includes/rotate-left.png'); }
+
+.puzzle-done > div { background-image: url('img/eye-10.png'); background-size: 25%; background-position: 50% 77%; }
+.mvl-wide.puzzle-done-background { position: fixed; left: 0; right: 0; background: radial-gradient(ellipse at bottom, #31404d, transparent); display: none; }
+
+
+.pyramid figure { display: block; position: absolute; width: 100%; height: 100%; margin: 0px auto; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+
+.pyramid { width: 100%; height: 100%; position: absolute; transform-style: preserve-3d; transition: transform 3s;  }
+.pyramid .west  { transform: rotateY( 90deg) translateX( -12% ) rotateY(-90deg) rotateX(19.4deg);}
+.pyramid .south { transform: translateX( 10.4% ) rotateY( 90deg) translateX( 6% ) rotateY( 30deg) rotateX(19.4deg); }
+.pyramid .north { transform: translateX( -10.4% )  rotateY(-90deg) translateX( -6% ) rotateY( -30deg) rotateX(19.4deg); }
+
+
+</style>
+<script src="../jquery.min.js"></script>
+<script>
+mvl = {
+	openPuzzle: 0,
+	answersDone: 0,
+	answerLens: [],
+	rotateDegrees: 90,
+	pendFn: function(...f) { return function(...a) { f.forEach(pf => { pf.apply(this, a); }, this);}},
+	init: (o) => {
+		mvl = {...mvl, ...o};
+		mvl.answers     = Array(mvl.answerLens.length).fill('');
+		mvl.answerDone  = Array(mvl.answerLens.length).fill(0);
+		if(mvl.isMonument) {
+			let touchstartX = 0;
+			$('html').on("mousedown touchstart", e => { touchstartX = e.originalEvent.touches ? e.changedTouches[0].screenX : touchstartX = e.clientX; })
+			.on("mouseup touchend", e => {
+			  if(!$('.mvl-overlay').is(':visible')) {
+			    var touchdistX = (e.originalEvent.touches ? e.changedTouches[0].screenX : e.clientX) - touchstartX;
+			    if (touchdistX > 150) { mvl.rotateMonument(mvl.rotateDegrees); } else if (touchdistX < -150) { mvl.rotateMonument(-mvl.rotateDegrees); }
+			  }
+			});
+		}
+	},
+	requireProphet: false,
+	returnStatus: (req, status, code, elemval, elem, ec) => {
+		if(status == 200) {
+			mvl.answers[ec] = code;
+			if(document.readyState === "complete") { $.ajax({ url: 'https://dc32.minervallux.com/answer/set/'+ec, cache: false, method: 'POST', data: {'code': code, 'input': elem.val()}}); }
+			if(mvl.answerDone[ec] == 0) { mvl.answerDone[ec] = 1; mvl.answersDone++; }
+			mvl.finishCheck();
+			elem.addClass('mvl-input-standard-passed').prop('disabled', true).val(elemval);
+			mvl.markSolved(ec);
+		}
+		else { elem.addClass('mvl-input-standard-failed'); }
+	},
+	validateCode: (code, elemval, elem, ec) => {
+		var client = new XMLHttpRequest();
+		client.onreadystatechange = function() { if(this.readyState == 4) mvl.returnStatus(this, this.status, code, elemval, elem, ec); }
+		client.open("HEAD", '/challenge/codes/'+ec+'-'+code);
+		client.send();
+	},
+	updateCode: (ec) => {
+		if(ec == undefined) ec = mvl.openPuzzle;
+		var elem = $('#code'+ec);
+		if(elem.length) {
+			var elemval = elem.val().toLowerCase().replace(/[^\da-z*]+/g, " ").trim();
+			$('#count').html(mvl.answerLens[ec] - elemval.length);
+			elem.removeClass('mvl-input-standard-failed mvl-input-standard-passed').prop('disabled', false);
+			if(elemval.length == mvl.answerLens[ec] && (mvl.openPuzzle > 0 || mvl.answerLens[ec] > 0 || mvl.answerSolved.includes(ec))) { mvl.validateCode(elemval.replace(/\W/g, " "), elemval, elem, ec); } else if(elemval.length > mvl.answerLens[ec]) { elem.addClass('mvl-input-standard-failed'); }
+			if(document.readyState === "complete" && /^-?\d*\.{0,1}\d+\s?degrees$/.test(elemval)) { mvl.rotateMonument(elemval.replace(/^(-?\d*\.{0,1}\d+)\s?degrees$/, "$1"), false); }
+		}
+	},
+	finishCheck: () => { if(mvl.answersDone >= mvl.answerLens.length && !mvl.requireProphet) { mvl.finishedPuzzle(); }},
+	reloadCheck: () => { mvl.getModified('/challenge/reload', (t) => { if(mvl.reloadTime != 'undefined' && mvl.reloadTime < t) { location.reload(); } mvl.reloadTime = t; }); },
+	replyCheck:  () => { mvl.getModified('/challenge/reply',  (t) => { if(mvl.replyTime  != 'undefined' && mvl.replyTime  < t && typeof mvl.replyQ != 'undefined') { mvl.markSolved(mvl.replyQ, true); $('#question_overlay iframe').attr('src', $('#question_overlay iframe').attr('src')); } mvl.replyTime = t; });},
+	getModified: (address, fun) => {
+		var client = new XMLHttpRequest();
+		client.onreadystatechange = function() { if(this.readyState == 4) fun(client.status==200 ? Date.parse(client.getResponseHeader('Last-Modified')) : 0); }
+		client.open("HEAD", address);
+		client.send();
+	},
+	openOverlay: (p) => {
+	    if(p == undefined) p = 1;
+	    else {
+	      mvl.updateCode(p);
+	      mvl.openPuzzle = p;
+	      window.location = '#overlay';
+	      $('.mvl-input-standard').hide();
+	      $('#code'+mvl.openPuzzle+', .pzs'+mvl.openPuzzle).show();
+	      $('#puzzle_overlay_image').removeClass().addClass('mvl-overlay-image clickable puzzle-'+mvl.openPuzzle);
+	      $('#puzzle_overlay').show();
+	    }
+	},
+	closeOverlay: () => {
+	  history.replaceState(null, null, ' '); //window.location.hash = '';
+	  $('.mvl-overlay').hide();
+	  mvl.openPuzzle = 0;
+	},
+	completeChallenge(hash) {
+	  if(mvl.answersDone >= mvl.answerLens.length) {
+	    for(var i = 0; i < mvl.answerLens.length; i++) {
+	        for(var j=0; j < mvl.answers[i].length || j < hash.length && mvl.answers[i].length > 0; j++) {
+	            hash[j%hash.length] += mvl.answers[i].toLowerCase().charCodeAt(j%mvl.answers[i].length);
+	        }
+	    }
+	    var secret = "";
+	    for(var i=0; i < hash.length; i++){ secret = secret + String.fromCharCode(hash[i]%26+97); }
+	    location.href = "/challenge/"+secret;
+	  }
+	},
+	openQuestion: (q) => { window.location = '#question'; $('#question_overlay').show(); mvl.markSolved(mvl.replyQ = q); mvl.requireProphet = false; },
+	closeQuestion: () => { mvl.closeOverlay(); mvl.finishCheck(); },
+	stopProp: (e) => {e.stopPropagation();},
+	stopProp: (e) => {e.stopPropagation();},
+	monumentAngle: 0,
+	monumentActive: false,
+	monumentTiming: 4000,
+	rotateMonument: (a, relative = true) => {
+		if(!mvl.monumentActive) {
+			 mvl.monumentActive = true;
+			 $(".monument").css('transform', 'rotateY( '+(relative ? (mvl.monumentAngle+=a) : a)+'deg )');
+			 setTimeout(function(){ mvl.monumentActive = false; }, mvl.monumentTiming);
+		 }
+	},
+}
+window.onpopstate = function() { if(window.location.hash != '#overlay') mvl.closeOverlay(); };
+$(function() {
+  $.ajaxSetup({ headers: {'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')}});
+  $('.mvl-input').prop('disabled', false); for(var i=0; i < mvl.answerLens.length; i++) {mvl.updateCode(i);}
+});
+$(document).ready(function() { setInterval(mvl.reloadCheck, 3600000); });
+ $(document).ready(function() { setInterval(mvl.replyCheck,  3601000); }); </script>
+<script>
+mvl.init({
+  requireProphet: true,
+  answerLens: [ 9, 27, 12, 17, 16, 31, 18, 48, 10, 12, 20, 12, 10, 15, 22 ],
+  markSolved: (p, un = false) => {
+    $('.pzi'+p).attr('filter', un ? '' : 'url(#fade)');
+  },
+  finishedPuzzle: () => {
+    mvl.closeOverlay();
+    $('.rotate-button').hide();
+    $('.puzzle-done > div').hide().delay(4000).fadeIn(1500);
+    $('g > image').attr('filter', 'url(#black)');
+    $('.puzzle-done').fadeIn(6000);
+    $('.puzzle-done-background').fadeIn(6000);
+  },
+  updateCode: mvl.pendFn(() => { if(mvl.openPuzzle == 7) { $('#code7').val($('#code7').val().replace(/[aeiou]/gi, '*')); }}, mvl.updateCode),
+  openOverlay: mvl.pendFn(mvl.openOverlay, () => {  $('.pzi').each(function() { this.setAttributeNS('http://www.w3.org/1999/xlink', 'href', $(this).data( mvl.openPuzzle == 1 ? 'alt' : 'icon')); });}),
+  isMonument: true,
+  monumentTiming: 3000,
+  rotateDegrees: 120
+});
+</script>
+</head>
+<body>
+<div class="mvl-wrap">
+  <div class="mvl-square mvl-square-96">
+    <svg height="0" width="0" style="position: absolute">
+  <filter id="black"><feComponentTransfer><feFuncR type="linear" slope="0" /><feFuncG type="linear" slope="0" /><feFuncB type="linear" slope="0" /></feComponentTransfer></filter>
+  <filter id="dim"><feComponentTransfer><feFuncR type="linear" slope="0.5" /><feFuncG type="linear" slope="0.0" /><feFuncB type="linear" slope="0.02" /></feComponentTransfer></filter>
+  <filter id="fade"><feColorMatrix in="SourceGraphic" type="matrix" values=".33 .33 .33 0 0 .33 .33 .33 0 0 .33 .33 .33 0 0 0 0 0 1 0"/><feComponentTransfer><feFuncR type="linear" slope="2" /><feFuncG type="linear" slope="2" /><feFuncB type="linear" slope="2" /></feComponentTransfer></filter>
+</svg>
+
+<div onclick="mvl.rotateMonument(-120);" class="rotate-button rotate-right clickable" style="z-index: 2;"></div>
+<div onclick="mvl.rotateMonument(120);"  class="rotate-button rotate-left clickable"  style="z-index: 2;"></div>
+<div class="puzzle-done clickable" onclick="mvl.completeChallenge([6,2,23,17,23, 4,1,4,18,13, 11,25,9,17,2,21,10]);"><div></div></div>
+<div class="puzzle-done-background mvl-wide mvl-wide-96"></div>
+<div class="monument pyramid" id=slider>
+  <figure class="west"><svg viewBox="0 0 1000 1000"><g>
+    <image xlink:href="includes/side.png" x="0" y="0" width="1000" height="1000"/>
+    <image xlink:href="includes/puzzle-icon-15.png" x="440" y="225" width="120" height="120" class="pzi pzi15 clickable" onclick="mvl.openQuestion(15);" data-alt="includes/puzzle-icon-w1.png" />
+    <image xlink:href="includes/puzzle-icon-0.png"  x="315" y="440" width="120" height="120" class="pzi pzi0  clickable" onclick="mvl.openOverlay(0);" data-alt="includes/puzzle-icon-w2.png" />
+    <image xlink:href="includes/puzzle-icon-1.png"  x="565" y="440" width="120" height="120" class="pzi pzi1  clickable" onclick="mvl.openOverlay(1);" data-alt="includes/puzzle-icon-w3.png" />
+    <image xlink:href="includes/puzzle-icon-2.png"  x="190" y="655" width="120" height="120" class="pzi pzi2  clickable" onclick="mvl.openOverlay(2);" data-alt="includes/puzzle-icon-w4.png" />
+    <image xlink:href="includes/puzzle-icon-9.png"  x="690" y="655" width="120" height="120" class="pzi pzi9  clickable" onclick="mvl.openOverlay(9);" data-alt="includes/puzzle-icon-w5.png" />
+    <image xlink:href="includes/puzzle-icon-4.png"  x="65"  y="870" width="120" height="120" class="pzi pzi4  clickable" onclick="mvl.openOverlay(4);" data-alt="includes/puzzle-icon-w6.png" />
+    <image xlink:href="includes/puzzle-icon-5.png"  x="315" y="870" width="120" height="120" class="pzi pzi5  clickable" onclick="mvl.openOverlay(5);" data-alt="includes/puzzle-icon-w7.png" />
+    <image xlink:href="includes/puzzle-icon-6.png"  x="565" y="870" width="120" height="120" class="pzi pzi6  clickable" onclick="mvl.openOverlay(6);" data-alt="includes/puzzle-icon-w8.png" />
+    <image xlink:href="includes/puzzle-icon-7.png"  x="815" y="870" width="120" height="120" class="pzi pzi7  clickable" onclick="mvl.openOverlay(7);" data-alt="includes/puzzle-icon-w9.png" />
+  </g></svg></figure>
+  <figure class="south"><svg viewBox="0 0 1000 1000"><g>
+    <image xlink:href="includes/side.png" x="0" y="0" width="1000" height="1000"/>
+    <image xlink:href="includes/puzzle-icon-15.png" x="440" y="225" width="120" height="120" class="pzi pzi15 clickable" onclick="mvl.openQuestion(15);" data-alt="includes/puzzle-icon-s1.png" />
+    <image xlink:href="includes/puzzle-icon-1.png"  x="315" y="440" width="120" height="120" class="pzi pzi1  clickable" onclick="mvl.openOverlay(1);" data-alt="includes/puzzle-icon-s2.png" />
+    <image xlink:href="includes/puzzle-icon-8.png"  x="565" y="440" width="120" height="120" class="pzi pzi8  clickable" onclick="mvl.openOverlay(8);" data-alt="includes/puzzle-icon-s3.png" />
+    <image xlink:href="includes/puzzle-icon-9.png"  x="190" y="655" width="120" height="120" class="pzi pzi9  clickable" onclick="mvl.openOverlay(9);" data-alt="includes/puzzle-icon-s4.png" />
+    <image xlink:href="includes/puzzle-icon-3.png"  x="690" y="655" width="120" height="120" class="pzi pzi3  clickable" onclick="mvl.openOverlay(3);" data-alt="includes/puzzle-icon-s5.png" />
+    <image xlink:href="includes/puzzle-icon-7.png"  x="65"  y="870" width="120" height="120" class="pzi pzi7  clickable" onclick="mvl.openOverlay(7);" data-alt="includes/puzzle-icon-s6.png" />
+    <image xlink:href="includes/puzzle-icon-13.png"  x="315" y="870" width="120" height="120" class="pzi pzi13  clickable" onclick="mvl.openOverlay(13);" data-alt="includes/puzzle-icon-s7.png" />
+    <image xlink:href="includes/puzzle-icon-14.png"  x="565" y="870" width="120" height="120" class="pzi pzi14  clickable" onclick="mvl.openOverlay(14);" data-alt="includes/puzzle-icon-s8.png" />
+    <image xlink:href="includes/puzzle-icon-10.png"  x="815" y="870" width="120" height="120" class="pzi pzi4  clickable" onclick="mvl.openOverlay(10);" data-alt="includes/puzzle-icon-s9.png" />
+  </g></svg></figure>
+  <figure class="north"><svg viewBox="0 0 1000 1000"><g>
+    <image xlink:href="includes/side.png" x="0" y="0" width="1000" height="1000"/>
+    <image xlink:href="includes/puzzle-icon-15.png" x="440" y="225" width="120" height="120" class="pzi pzi15 clickable" onclick="mvl.openQuestion(15);" data-alt="includes/puzzle-icon-n1.png" />
+    <image xlink:href="includes/puzzle-icon-8.png"  x="315" y="440" width="120" height="120" class="pzi pzi8  clickable" onclick="mvl.openOverlay(8);" data-alt="includes/puzzle-icon-n2.png" />
+    <image xlink:href="includes/puzzle-icon-0.png"  x="565" y="440" width="120" height="120" class="pzi pzi0  clickable" onclick="mvl.openOverlay(0);" data-alt="includes/puzzle-icon-n3.png" />
+    <image xlink:href="includes/puzzle-icon-3.png"  x="190" y="655" width="120" height="120" class="pzi pzi3  clickable" onclick="mvl.openOverlay(3);" data-alt="includes/puzzle-icon-n4.png" />
+    <image xlink:href="includes/puzzle-icon-2.png"  x="690" y="655" width="120" height="120" class="pzi pzi2  clickable" onclick="mvl.openOverlay(2);" data-alt="includes/puzzle-icon-n5.png" />
+    <image xlink:href="includes/puzzle-icon-10.png"  x="65"  y="870" width="120" height="120" class="pzi pzi10  clickable" onclick="mvl.openOverlay(10);" data-alt="includes/puzzle-icon-n6.png" />
+    <image xlink:href="includes/puzzle-icon-11.png"  x="315" y="870" width="120" height="120" class="pzi pzi11  clickable" onclick="mvl.openOverlay(11);" data-alt="includes/puzzle-icon-n7.png" />
+    <image xlink:href="includes/puzzle-icon-12.png"  x="565" y="870" width="120" height="120" class="pzi pzi12  clickable" onclick="mvl.openOverlay(12);" data-alt="includes/puzzle-icon-n8.png" />
+    <image xlink:href="includes/puzzle-icon-4.png"  x="815" y="870" width="120" height="120" class="pzi pzi4  clickable" onclick="mvl.openOverlay(4);" data-alt="includes/puzzle-icon-n9.png" />
+  </g></svg></figure>
+</div>
+<script>$(".pzi").each(function() { $(this).attr('data-icon',  this.getAttributeNS('http://www.w3.org/1999/xlink', 'href')); });</script>
+  </div>
+</div>
+
+<div id="puzzle_overlay" class="mvl-overlay clickable" onclick="mvl.closeOverlay();" style="z-index: 100;">
+  <div id="puzzle_overlay_image" class="mvl-overlay-image clickable" onclick="mvl.closeOverlay();"></div>
+  <div class="mvl-overlay-input">
+    <div id="count" class="mvl-count">0</div>
+        <input type="text" id="code0" placeholder="enter code" oninput="mvl.updateCode();" onclick="mvl.stopProp(event);" class="mvl-input mvl-input-standard" value="" autocorrect="off" autocapitalize="off" spellcheck="false">
+        <input type="text" id="code1" placeholder="enter code" oninput="mvl.updateCode();" onclick="mvl.stopProp(event);" class="mvl-input mvl-input-standard" value="" autocorrect="off" autocapitalize="off" spellcheck="false">
+        <input type="text" id="code2" placeholder="enter code" oninput="mvl.updateCode();" onclick="mvl.stopProp(event);" class="mvl-input mvl-input-standard" value="" autocorrect="off" autocapitalize="off" spellcheck="false">
+        <input type="text" id="code3" placeholder="enter code" oninput="mvl.updateCode();" onclick="mvl.stopProp(event);" class="mvl-input mvl-input-standard" value="" autocorrect="off" autocapitalize="off" spellcheck="false">
+        <input type="text" id="code4" placeholder="enter code" oninput="mvl.updateCode();" onclick="mvl.stopProp(event);" class="mvl-input mvl-input-standard" value="" autocorrect="off" autocapitalize="off" spellcheck="false">
+        <input type="text" id="code5" placeholder="enter code" oninput="mvl.updateCode();" onclick="mvl.stopProp(event);" class="mvl-input mvl-input-standard" value="" autocorrect="off" autocapitalize="off" spellcheck="false">
+        <input type="text" id="code6" placeholder="enter code" oninput="mvl.updateCode();" onclick="mvl.stopProp(event);" class="mvl-input mvl-input-standard" value="" autocorrect="off" autocapitalize="off" spellcheck="false">
+        <input type="text" id="code7" placeholder="enter code" oninput="mvl.updateCode();" onclick="mvl.stopProp(event);" class="mvl-input mvl-input-standard" value="" autocorrect="off" autocapitalize="off" spellcheck="false">
+        <input type="text" id="code8" placeholder="enter code" oninput="mvl.updateCode();" onclick="mvl.stopProp(event);" class="mvl-input mvl-input-standard" value="" autocorrect="off" autocapitalize="off" spellcheck="false">
+        <input type="text" id="code9" placeholder="enter code" oninput="mvl.updateCode();" onclick="mvl.stopProp(event);" class="mvl-input mvl-input-standard" value="" autocorrect="off" autocapitalize="off" spellcheck="false">
+        <input type="text" id="code10" placeholder="enter code" oninput="mvl.updateCode();" onclick="mvl.stopProp(event);" class="mvl-input mvl-input-standard" value="" autocorrect="off" autocapitalize="off" spellcheck="false">
+        <input type="text" id="code11" placeholder="enter code" oninput="mvl.updateCode();" onclick="mvl.stopProp(event);" class="mvl-input mvl-input-standard" value="" autocorrect="off" autocapitalize="off" spellcheck="false">
+        <input type="text" id="code12" placeholder="enter code" oninput="mvl.updateCode();" onclick="mvl.stopProp(event);" class="mvl-input mvl-input-standard" value="" autocorrect="off" autocapitalize="off" spellcheck="false">
+        <input type="text" id="code13" placeholder="enter code" oninput="mvl.updateCode();" onclick="mvl.stopProp(event);" class="mvl-input mvl-input-standard" value="" autocorrect="off" autocapitalize="off" spellcheck="false">
+        <input type="text" id="code14" placeholder="enter code" oninput="mvl.updateCode();" onclick="mvl.stopProp(event);" class="mvl-input mvl-input-standard" value="" autocorrect="off" autocapitalize="off" spellcheck="false">
+      </div>
+</div>
+<div id="question_overlay" class="mvl-overlay clickable" style="text-align: center;" onclick="mvl.closeQuestion();"><iframe src="question.html"></iframe></div>
+<script>window.LOG_UNIT="dc32";</script>
+<script src="../bridge.js"></script>
+</body>
+</html>

@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Raitlin&#039;s Challenge - DEF CON 26</title>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="The third annual puzzle challenge presented at DEF CON 26 by the Illuminati Party®.">  <meta name="robots" content="noindex">  <link rel="stylesheet" href="css/mvl.style.css">
+<style>
+.rotate-button { position: absolute; background-position: center; background-repeat: no-repeat; background-size: contain; width: 100px; height: 100px; max-height: 12%; top: 20px; max-width: 13%; filter: saturate(60%); }
+.rotate-right { right: 0px; background-image: url('includes/rotate-right.png'); }
+.rotate-left { left: 0px;  background-image: url('includes/rotate-left.png'); }
+
+.brick {height: 100%; width: 25%; display: inline-block; background-size: 100% 100%; background-position: center center; cursor: pointer; filter: saturate(60%); transition: 5s filter linear;}
+.pz-solved { filter: saturate(100%); }
+.pz-faded {filter: saturate(20%) brightness(20%);}
+.the-eye { z-index: 101; background-image: url('img/eye-4.png'); position: absolute; background-position: center center; background-size: 30%; width: 100%; height: 100%; background-repeat: no-repeat; }
+.sunrise {  background: transparent;
+  position: fixed; left: 0; right: 0; top: 0; bottom: 0; display: none;
+  background: radial-gradient(circle at center 0%, #745F4844, #000 55%);
+  pointer-events: none;
+  z-index: 99;
+}
+.brick-black { filter: brightness(0%); }
+
+.brick-w-0 {background-image: url('includes/brick-w-0.png');}
+.brick-w-1 {background-image: url('includes/brick-w-1.png');}
+.brick-w-2 {background-image: url('includes/brick-w-2.png');}
+.brick-w-3 {background-image: url('includes/brick-w-3.png');}
+.brick-w-4 {background-image: url('includes/brick-w-4.png');}
+.brick-w-5 {background-image: url('includes/brick-w-5.png');}
+.brick-w-6 {background-image: url('includes/brick-w-6.png');}
+.brick-w-7 {background-image: url('includes/brick-w-7.png');}
+.brick-w-8 {background-image: url('includes/brick-w-8.png');}
+.brick-w-9 {background-image: url('includes/brick-w-9.png');}
+
+.brick-e-0 {background-image: url('includes/brick-e-0.png');}
+.brick-e-1 {background-image: url('includes/brick-e-1.png');}
+.brick-e-2 {background-image: url('includes/brick-e-2.png');}
+.brick-e-3 {background-image: url('includes/brick-e-3.png');}
+.brick-e-4 {background-image: url('includes/brick-e-4.png');}
+.brick-e-5 {background-image: url('includes/brick-e-5.png');}
+.brick-e-6 {background-image: url('includes/brick-e-6.png');}
+.brick-e-7 {background-image: url('includes/brick-e-7.png');}
+.brick-e-8 {background-image: url('includes/brick-e-8.png');}
+.brick-e-9 {background-image: url('includes/brick-e-9.png');}
+
+.brick-s-0 {background-image: url('includes/brick-s-0.png');}
+.brick-s-1 {background-image: url('includes/brick-s-1.png');}
+.brick-s-2 {background-image: url('includes/brick-s-2.png');}
+.brick-s-3 {background-image: url('includes/brick-s-3.png');}
+.brick-s-4 {background-image: url('includes/brick-s-4.png');}
+.brick-s-5 {background-image: url('includes/brick-s-5.png');}
+.brick-s-6 {background-image: url('includes/brick-s-6.png');}
+.brick-s-7 {background-image: url('includes/brick-s-7.png');}
+.brick-s-8 {background-image: url('includes/brick-s-8.png');}
+.brick-s-9 {background-image: url('includes/brick-s-9.png');}
+
+.brick-n-0 {background-image: url('includes/brick-n-0.png');}
+.brick-n-1 {background-image: url('includes/brick-n-1.png');}
+.brick-n-2 {background-image: url('includes/brick-n-2.png');}
+.brick-n-3 {background-image: url('includes/brick-n-3.png');}
+.brick-n-4 {background-image: url('includes/brick-n-4.png');}
+.brick-n-5 {background-image: url('includes/brick-n-5.png');}
+.brick-n-6 {background-image: url('includes/brick-n-6.png');}
+.brick-n-7 {background-image: url('includes/brick-n-7.png');}
+.brick-n-8 {background-image: url('includes/brick-n-8.png');}
+.brick-n-9 {background-image: url('includes/brick-n-9.png');}
+
+.brick-w-0.pz-final {background-image: url('includes/brick-w-0-eye.png');}
+.brick-e-0.pz-final {background-image: url('includes/brick-e-0-eye.png');}
+.brick-s-0.pz-final {background-image: url('includes/brick-s-0-eye.png');}
+.brick-n-0.pz-final {background-image: url('includes/brick-n-0-eye.png');}
+
+.puzzle-0  {background-image: url('includes/puzzle-0.png');}
+.puzzle-1  {background-image: url('includes/puzzle-1.png');}
+.puzzle-2  {background-image: url('includes/puzzle-2.png');}
+.puzzle-3  {background-image: url('includes/puzzle-3.png');}
+.puzzle-4  {background-image: url('includes/puzzle-4.png');}
+.puzzle-5  {background-image: url('includes/puzzle-5.png');}
+.puzzle-6  {background-image: url('includes/puzzle-6.png');}
+.puzzle-7  {background-image: url('includes/puzzle-7.png');}
+.puzzle-8  {background-image: url('includes/puzzle-8.png');}
+.puzzle-9  {background-image: url('includes/puzzle-9.png');}
+.puzzle-10 {background-image: url('includes/puzzle-10.png');}
+.puzzle-11 {background-image: url('includes/puzzle-11.png');}
+.puzzle-12 {background-image: url('includes/puzzle-12.png');}
+.puzzle-13 {background-image: url('includes/puzzle-13.png');}
+.puzzle-14 {background-image: url('includes/puzzle-14.png');}
+.puzzle-15 {background-image: url('includes/puzzle-15.png');}
+.puzzle-16 {background-image: url('includes/puzzle-16.png');}
+.puzzle-17 {background-image: url('includes/puzzle-17.png');}
+.puzzle-18 {background-image: url('includes/puzzle-18.png');}
+.puzzle-19 {background-image: url('includes/puzzle-19.png');}
+.puzzle-20 {background-image: url('includes/puzzle-20.png');}
+.puzzle-21 {background-image: url('includes/puzzle-21.png');}
+.puzzle-22 {background-image: url('includes/puzzle-22.png');}
+.puzzle-23 {background-image: url('includes/puzzle-23.png');}
+.puzzle-24 {background-image: url('includes/puzzle-24.png');}
+
+.scanvas { width: 75%; height: 75%; position: absolute; perspective: 100vh; margin: 0 12.5%; }
+.pyramid { width: 100%; height: 100%; position: absolute; transform-style: preserve-3d; transition: transform 4s; }
+.pyramid figure { display: block; position: absolute; width: 100%; height: 25%; margin: 0px auto; backface-visibility: hidden; -webkit-backface-visibility: hidden;}
+.pyramid .west.cap  { transform: rotateY( 90deg) translateX( -9% ) rotateY(-90deg) rotateX(15deg);}
+.pyramid .west.top  { transform: rotateY( 90deg) translateX( -21.5% ) rotateY(-90deg) rotateX(15deg);}
+.pyramid .west.mid  { transform: rotateY( 90deg) translateX( -34% ) rotateY(-90deg) rotateX(15deg);}
+.pyramid .west.bot  { transform: rotateY( 90deg) translateX( -46.5% ) rotateY(-90deg) rotateX(15deg);}
+.pyramid .east.cap  { transform: rotateY( 90deg) translateX( 9% ) rotateY(90deg) rotateX(15deg);}
+.pyramid .east.top  { transform: rotateY( 90deg) translateX( 21.5% ) rotateY(90deg) rotateX(15deg);}
+.pyramid .east.mid  { transform: rotateY( 90deg) translateX( 34% ) rotateY(90deg) rotateX(15deg);}
+.pyramid .east.bot  { transform: rotateY( 90deg) translateX( 46.5% ) rotateY(90deg) rotateX(15deg);}
+.pyramid .south.cap { transform: translateX( 9% ) rotateZ(-15deg) rotateY( 90deg );}
+.pyramid .south.top { transform: translateX( 21.5% ) rotateZ(-15deg) rotateY( 90deg );}
+.pyramid .south.mid { transform: translateX( 34% ) rotateZ(-15deg) rotateY( 90deg ); }
+.pyramid .south.bot { transform: translateX( 46.5% ) rotateZ(-15deg) rotateY( 90deg );}
+.pyramid .north.cap { transform: translateX( -9% ) rotateZ(15deg) rotateY( -90deg );}
+.pyramid .north.top { transform: translateX( -21.5% ) rotateZ(15deg) rotateY( -90deg );}
+.pyramid .north.mid { transform: translateX( -34% ) rotateZ(15deg) rotateY( -90deg );}
+.pyramid .north.bot { transform: translateX( -46.5% ) rotateZ(15deg) rotateY( -90deg );}
+
+.pyramid .core-frnt  { height: 100%; pointer-events: none; transform: rotateY(90deg) translateX(13%) rotateY(45deg);}
+.pyramid .core-frnts { height: 100%; pointer-events: none; transform: translateX(-13%) rotateY(90deg) translateX(13%) rotateY(45deg);}
+.pyramid .core-back  { height: 100%; pointer-events: none; transform: rotateY(90deg) translateX(13%) rotateY(135deg);}
+.pyramid .core-backs { height: 100%; pointer-events: none; transform: translateX(13%) rotateY(90deg) translateX(13%) rotateY(135deg); }
+
+.pyramid .core-frnt  > div { background-image: url('includes/core-frnt.png');  width: 100%; height: 100%; background-position: center; background-size: cover; pointer-events: none; z-index: -1;}
+.pyramid .core-frnts > div { background-image: url('includes/core-frnts.gif'); width: 100%; height: 100%; background-position: center; background-size: cover; pointer-events: none; z-index: -1;}
+.pyramid .core-back  > div { background-image: url('includes/core-back.png');  width: 100%; height: 100%; background-position: center; background-size: cover; pointer-events: none; z-index: -1;}
+.pyramid .core-backs > div { background-image: url('includes/core-backs.gif'); width: 100%; height: 100%; background-position: center; background-size: cover; pointer-events: none; z-index: -1;}
+
+.pyramid .roof-top {background-image: url('includes/roof-top.png'); transform: rotateX(90deg); margin-top: -25.5%; height: 100%; background-position: center; background-size: cover;}
+.pyramid .roof-mid {background-image: url('includes/roof-mid.png'); transform: rotateX(90deg); margin-top: 1.6%; height: 100%; background-position: center; background-size: cover;}
+.pyramid .roof-bot {background-image: url('includes/roof-bot.png'); transform: rotateX(90deg); margin-top: 25.6%; height: 100%; background-position: center; background-size: cover;}
+
+.pyramid .cap { margin-top: 3%;}
+.pyramid .top { margin-top: 27.2%;}
+.pyramid .mid { margin-top: 51.1%;}
+.pyramid .bot { margin-top: 75%;}
+</style>
+<script src="../jquery.min.js"></script>
+<script>
+mvl = {
+	openPuzzle: 0,
+	answersDone: 0,
+	answerLens: [],
+	rotateDegrees: 90,
+	pendFn: function(...f) { return function(...a) { f.forEach(pf => { pf.apply(this, a); }, this);}},
+	init: (o) => {
+		mvl = {...mvl, ...o};
+		mvl.answers     = Array(mvl.answerLens.length).fill('');
+		mvl.answerDone  = Array(mvl.answerLens.length).fill(0);
+		if(mvl.isMonument) {
+			let touchstartX = 0;
+			$('html').on("mousedown touchstart", e => { touchstartX = e.originalEvent.touches ? e.changedTouches[0].screenX : touchstartX = e.clientX; })
+			.on("mouseup touchend", e => {
+			  if(!$('.mvl-overlay').is(':visible')) {
+			    var touchdistX = (e.originalEvent.touches ? e.changedTouches[0].screenX : e.clientX) - touchstartX;
+			    if (touchdistX > 150) { mvl.rotateMonument(mvl.rotateDegrees); } else if (touchdistX < -150) { mvl.rotateMonument(-mvl.rotateDegrees); }
+			  }
+			});
+		}
+	},
+	requireProphet: false,
+	returnStatus: (req, status, code, elemval, elem, ec) => {
+		if(status == 200) {
+			mvl.answers[ec] = code;
+			if(document.readyState === "complete") { $.ajax({ url: 'https://dc26.minervallux.com/answer/set/'+ec, cache: false, method: 'POST', data: {'code': code, 'input': elem.val()}}); }
+			if(mvl.answerDone[ec] == 0) { mvl.answerDone[ec] = 1; mvl.answersDone++; }
+			mvl.finishCheck();
+			elem.addClass('mvl-input-standard-passed').prop('disabled', true).val(elemval);
+			mvl.markSolved(ec);
+		}
+		else { elem.addClass('mvl-input-standard-failed'); }
+	},
+	validateCode: (code, elemval, elem, ec) => {
+		var client = new XMLHttpRequest();
+		client.onreadystatechange = function() { if(this.readyState == 4) mvl.returnStatus(this, this.status, code, elemval, elem, ec); }
+		client.open("HEAD", '/challenge/codes/'+ec+'-'+code);
+		client.send();
+	},
+	updateCode: (ec) => {
+		if(ec == undefined) ec = mvl.openPuzzle;
+		var elem = $('#code'+ec);
+		if(elem.length) {
+			var elemval = elem.val().toLowerCase().replace(/[^\da-z*]+/g, " ").trim();
+			$('#count').html(mvl.answerLens[ec] - elemval.length);
+			elem.removeClass('mvl-input-standard-failed mvl-input-standard-passed').prop('disabled', false);
+			if(elemval.length == mvl.answerLens[ec] && (mvl.openPuzzle > 0 || mvl.answerLens[ec] > 0 || mvl.answerSolved.includes(ec))) { mvl.validateCode(elemval.replace(/\W/g, " "), elemval, elem, ec); } else if(elemval.length > mvl.answerLens[ec]) { elem.addClass('mvl-input-standard-failed'); }
+			if(document.readyState === "complete" && /^-?\d*\.{0,1}\d+\s?degrees$/.test(elemval)) { mvl.rotateMonument(elemval.replace(/^(-?\d*\.{0,1}\d+)\s?degrees$/, "$1"), false); }
+		}
+	},
+	finishCheck: () => { if(mvl.answersDone >= mvl.answerLens.length && !mvl.requireProphet) { mvl.finishedPuzzle(); }},
+	reloadCheck: () => { mvl.getModified('/challenge/reload', (t) => { if(mvl.reloadTime != 'undefined' && mvl.reloadTime < t) { location.reload(); } mvl.reloadTime = t; }); },
+	replyCheck:  () => { mvl.getModified('/challenge/reply',  (t) => { if(mvl.replyTime  != 'undefined' && mvl.replyTime  < t && typeof mvl.replyQ != 'undefined') { mvl.markSolved(mvl.replyQ, true); $('#question_overlay iframe').attr('src', $('#question_overlay iframe').attr('src')); } mvl.replyTime = t; });},
+	getModified: (address, fun) => {
+		var client = new XMLHttpRequest();
+		client.onreadystatechange = function() { if(this.readyState == 4) fun(client.status==200 ? Date.parse(client.getResponseHeader('Last-Modified')) : 0); }
+		client.open("HEAD", address);
+		client.send();
+	},
+	openOverlay: (p) => {
+	    if(p == undefined) p = 1;
+	    else {
+	      mvl.updateCode(p);
+	      mvl.openPuzzle = p;
+	      window.location = '#overlay';
+	      $('.mvl-input-standard').hide();
+	      $('#code'+mvl.openPuzzle+', .pzs'+mvl.openPuzzle).show();
+	      $('#puzzle_overlay_image').removeClass().addClass('mvl-overlay-image clickable puzzle-'+mvl.openPuzzle);
+	      $('#puzzle_overlay').show();
+	    }
+	},
+	closeOverlay: () => {
+	  history.replaceState(null, null, ' '); //window.location.hash = '';
+	  $('.mvl-overlay').hide();
+	  mvl.openPuzzle = 0;
+	},
+	completeChallenge(hash) {
+	  if(mvl.answersDone >= mvl.answerLens.length) {
+	    for(var i = 0; i < mvl.answerLens.length; i++) {
+	        for(var j=0; j < mvl.answers[i].length || j < hash.length && mvl.answers[i].length > 0; j++) {
+	            hash[j%hash.length] += mvl.answers[i].toLowerCase().charCodeAt(j%mvl.answers[i].length);
+	        }
+	    }
+	    var secret = "";
+	    for(var i=0; i < hash.length; i++){ secret = secret + String.fromCharCode(hash[i]%26+97); }
+	    location.href = "/challenge/"+secret;
+	  }
+	},
+	openQuestion: (q) => { window.location = '#question'; $('#question_overlay').show(); mvl.markSolved(mvl.replyQ = q); mvl.requireProphet = false; },
+	closeQuestion: () => { mvl.closeOverlay(); mvl.finishCheck(); },
+	stopProp: (e) => {e.stopPropagation();},
+	stopProp: (e) => {e.stopPropagation();},
+	monumentAngle: 0,
+	monumentActive: false,
+	monumentTiming: 4000,
+	rotateMonument: (a, relative = true) => {
+		if(!mvl.monumentActive) {
+			 mvl.monumentActive = true;
+			 $(".monument").css('transform', 'rotateY( '+(relative ? (mvl.monumentAngle+=a) : a)+'deg )');
+			 setTimeout(function(){ mvl.monumentActive = false; }, mvl.monumentTiming);
+		 }
+	},
+}
+window.onpopstate = function() { if(window.location.hash != '#overlay') mvl.closeOverlay(); };
+$(function() {
+  $.ajaxSetup({ headers: {'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')}});
+  $('.mvl-input').prop('disabled', false); for(var i=0; i < mvl.answerLens.length; i++) {mvl.updateCode(i);}
+});
+$(document).ready(function() { setInterval(mvl.reloadCheck, 3600000); });
+ $(document).ready(function() { setInterval(mvl.replyCheck,  3601000); }); </script>
+<script>
+function openOverlay(p,brick) {
+  if(p==0) { finalPuzzle(brick);}
+  else { mvl.openOverlay(p); }
+};
+
+mvl.init({
+  answerLens: [ 0,26,43,30,11,10,24,35,15,99, 9,10,13, 0,15,19,79,31,44,10,12,14,17],
+  answersDone: 1,
+  answerSolved: [13],
+  markSolved: (p, un = false) => {
+    if(un) { $('.pz'+p).removeClass('pz-solved'); } else { $('.pz'+p).addClass('pz-solved'); }
+	},
+  finishedPuzzle: () => {
+    $('.pz0').addClass('pz-final').removeClass('pz-solved');
+  },
+  finalPuzzle: () => {
+    mvl.closeOverlay();
+    $('.the-eye').delay(5000).fadeIn(5000);
+    $('.rotate-button').hide();
+    $('.sunrise').fadeIn(5000);
+    $('.brick').addClass('pz-faded', 5000);
+  },
+  isMonument: true
+});
+
+function finalPuzzle(brick) {
+  if(mvl.answersDone < mvl.answerLens.length) {
+    if($('.pz0.pz-solved').length == 4) mvl.openQuestion(0);
+    else $(brick).toggleClass('pz-solved');
+  }
+  else { mvl.finalPuzzle(); }
+};
+</script>
+</head>
+<body>
+<div class="mvl-wrap">
+  <div class="mvl-square mvl-square-96">
+    <div class="sunrise"></div>
+<div onclick="mvl.rotateMonument(-90);" class="rotate-button rotate-right clickable" style="z-index: 2;"></div>
+<div onclick="mvl.rotateMonument(90);"  class="rotate-button rotate-left clickable" style="z-index: 2;"></div>
+<div onclick="mvl.completeChallenge([12,3,11,14,10,8,4,11,6,14,1,6,13,25,1,21,23]);" class="the-eye clickable" style="display: none; z-index: 100;"></div>
+<section class="scanvas">
+  <div class="monument pyramid">
+    <!-- figure class="brick pz-solved roof-top"></figure -->
+    <figure class="brick pz-solved roof-mid"></figure>
+    <figure class="brick pz-solved roof-bot"></figure>
+    <figure class="core-frnt" ><div class="brick"></div></figure>
+    <figure class="core-frnts"><div class="brick"></div></figure>
+    <figure class="core-back" ><div class="brick"></div></figure>
+    <figure class="core-backs"><div class="brick"></div></figure>
+  </div>
+</section>
+<section class="scanvas">
+  <div class="monument pyramid">
+    <figure class="west cap" ><div class="brick brick-w-0 pz0" onclick="openOverlay( 0, this);"></div></figure>
+    <figure class="west top" ><div class="brick brick-w-1 pz8" onclick="openOverlay( 8);"></div><div class="brick brick-w-2 pz11" onclick="openOverlay(11);"></div></figure>
+    <figure class="west mid" ><div class="brick brick-w-3 pz20" onclick="openOverlay(20);"></div><div class="brick brick-w-4 pz12" onclick="openOverlay(12);"></div><div class="brick brick-w-5 pz21" onclick="openOverlay(21);"></div></figure>
+    <figure class="west bot" ><div class="brick brick-w-6 pz5" onclick="openOverlay( 5);"></div><div class="brick brick-w-7 pz19" onclick="openOverlay(19);"></div><div class="brick brick-w-8 pz2" onclick="openOverlay(2);"></div><div class="brick brick-w-9 pz14" onclick="openOverlay(14);"></div></figure>
+    <figure class="south cap"><div class="brick brick-s-0 pz0" onclick="openOverlay( 0, this);"></div></figure>
+    <figure class="south top"><div class="brick brick-s-1 pz11" onclick="openOverlay(11);"></div><div class="brick brick-s-2 pz22" onclick="openOverlay(22);"></div></figure>
+    <figure class="south mid"><div class="brick brick-s-3 pz21" onclick="openOverlay(21);"></div><div class="brick brick-s-4 pz6" onclick="openOverlay( 6);"></div><div class="brick brick-s-5 pz15" onclick="openOverlay(15);"></div></figure>
+    <figure class="south bot"><div class="brick brick-s-6 pz14" onclick="openOverlay(14);"></div><div class="brick brick-s-7 pz18" onclick="openOverlay(18);"></div><div class="brick brick-s-8 pz1" onclick="openOverlay( 1);"></div><div class="brick brick-s-9 pz10" onclick="openOverlay(10);"></div></figure>
+    <figure class="east cap" ><div class="brick brick-e-0 pz0" onclick="openOverlay( 0, this);"></div></figure>
+    <figure class="east top" ><div class="brick brick-e-1 pz22" onclick="openOverlay(22);"></div><div class="brick brick-e-2 pz7" onclick="openOverlay( 7);"></div></figure>
+    <figure class="east mid" ><div class="brick brick-e-3 pz15" onclick="openOverlay(15);"></div><div class="brick brick-e-4 pz22" onclick="openOverlay(22);"></div><div class="brick brick-e-5 pz16" onclick="openOverlay(16);"></div></figure>
+    <figure class="east bot" ><div class="brick brick-e-6 pz10" onclick="openOverlay(10);"></div><div class="brick brick-e-7 pz13" onclick="openOverlay(13);"></div><div class="brick brick-e-8 pz22" onclick="openOverlay(22);"></div><div class="brick brick-e-9 pz9" onclick="openOverlay( 9);"></div></figure>
+    <figure class="north cap"><div class="brick brick-n-0 pz0" onclick="openOverlay( 0, this);"></div></figure>
+    <figure class="north top"><div class="brick brick-n-1 pz7" onclick="openOverlay( 7);"></div><div class="brick brick-n-2 pz8" onclick="openOverlay( 8);"></div></figure>
+    <figure class="north mid"><div class="brick brick-n-3 pz16" onclick="openOverlay(16);"></div><div class="brick brick-n-4 pz3" onclick="openOverlay( 3);"></div><div class="brick brick-n-5 pz20" onclick="openOverlay(20);"></div></figure>
+    <figure class="north bot"><div class="brick brick-n-6 pz9" onclick="openOverlay( 9);"></div><div class="brick brick-n-7 pz4" onclick="openOverlay( 4);"></div><div class="brick brick-n-8 pz17" onclick="openOverlay(17);"></div><div class="brick brick-n-9 pz5" onclick="openOverlay( 5);"></div></figure>
+  </div>
+</section>
+  </div>
+</div>
+
+<div id="puzzle_overlay" class="mvl-overlay clickable" onclick="mvl.closeOverlay();" style="z-index: 100;">
+  <div id="puzzle_overlay_image" class="mvl-overlay-image clickable" onclick="mvl.closeOverlay();"></div>
+  <div class="mvl-overlay-input">
+    <div id="count" class="mvl-count">0</div>
+        <input type="text" id="code1" placeholder="enter code" oninput="mvl.updateCode();" onclick="mvl.stopProp(event);" class="mvl-input mvl-input-standard" value="" autocorrect="off" autocapitalize="off" spellcheck="false">
+        <input type="text" id="code2" placeholder="enter code" oninput="mvl.updateCode();" onclick="mvl.stopProp(event);" class="mvl-input mvl-input-standard" value="" autocorrect="off" autocapitalize="off" spellcheck="false">
+        <input type="text" id="code3" placeholder="enter code" oninput="mvl.updateCode();" onclick="mvl.stopProp(event);" class="mvl-input mvl-input-standard" value="" autocorrect="off" autocapitalize="off" spellcheck="false">
+        <input type="text" id="code4" placeholder="enter code" oninput="mvl.updateCode();" onclick="mvl.stopProp(event);" class="mvl-input mvl-input-standard" value="" autocorrect="off" autocapitalize="off" spellcheck="false">
+        <input type="text" id="code5" placeholder="enter code" oninput="mvl.updateCode();" onclick="mvl.stopProp(event);" class="mvl-input mvl-input-standard" value="" autocorrect="off" autocapitalize="off" spellcheck="false">
+        <input type="text" id="code6" placeholder="enter code" oninput="mvl.updateCode();" onclick="mvl.stopProp(event);" class="mvl-input mvl-input-standard" value="" autocorrect="off" autocapitalize="off" spellcheck="false">
+        <input type="text" id="code7" placeholder="enter code" oninput="mvl.updateCode();" onclick="mvl.stopProp(event);" class="mvl-input mvl-input-standard" value="" autocorrect="off" autocapitalize="off" spellcheck="false">
+        <input type="text" id="code8" placeholder="enter code" oninput="mvl.updateCode();" onclick="mvl.stopProp(event);" class="mvl-input mvl-input-standard" value="" autocorrect="off" autocapitalize="off" spellcheck="false">
+        <input type="text" id="code9" placeholder="enter code" oninput="mvl.updateCode();" onclick="mvl.stopProp(event);" class="mvl-input mvl-input-standard" value="" autocorrect="off" autocapitalize="off" spellcheck="false">
+        <input type="text" id="code10" placeholder="enter code" oninput="mvl.updateCode();" onclick="mvl.stopProp(event);" class="mvl-input mvl-input-standard" value="" autocorrect="off" autocapitalize="off" spellcheck="false">
+        <input type="text" id="code11" placeholder="enter code" oninput="mvl.updateCode();" onclick="mvl.stopProp(event);" class="mvl-input mvl-input-standard" value="" autocorrect="off" autocapitalize="off" spellcheck="false">
+        <input type="text" id="code12" placeholder="enter code" oninput="mvl.updateCode();" onclick="mvl.stopProp(event);" class="mvl-input mvl-input-standard" value="" autocorrect="off" autocapitalize="off" spellcheck="false">
+        <input type="text" id="code13" placeholder="enter code" oninput="mvl.updateCode();" onclick="mvl.stopProp(event);" class="mvl-input mvl-input-standard" value="" autocorrect="off" autocapitalize="off" spellcheck="false">
+        <input type="text" id="code14" placeholder="enter code" oninput="mvl.updateCode();" onclick="mvl.stopProp(event);" class="mvl-input mvl-input-standard" value="" autocorrect="off" autocapitalize="off" spellcheck="false">
+        <input type="text" id="code15" placeholder="enter code" oninput="mvl.updateCode();" onclick="mvl.stopProp(event);" class="mvl-input mvl-input-standard" value="" autocorrect="off" autocapitalize="off" spellcheck="false">
+        <input type="text" id="code16" placeholder="enter code" oninput="mvl.updateCode();" onclick="mvl.stopProp(event);" class="mvl-input mvl-input-standard" value="" autocorrect="off" autocapitalize="off" spellcheck="false">
+        <input type="text" id="code17" placeholder="enter code" oninput="mvl.updateCode();" onclick="mvl.stopProp(event);" class="mvl-input mvl-input-standard" value="" autocorrect="off" autocapitalize="off" spellcheck="false">
+        <input type="text" id="code18" placeholder="enter code" oninput="mvl.updateCode();" onclick="mvl.stopProp(event);" class="mvl-input mvl-input-standard" value="" autocorrect="off" autocapitalize="off" spellcheck="false">
+        <input type="text" id="code19" placeholder="enter code" oninput="mvl.updateCode();" onclick="mvl.stopProp(event);" class="mvl-input mvl-input-standard" value="" autocorrect="off" autocapitalize="off" spellcheck="false">
+        <input type="text" id="code20" placeholder="enter code" oninput="mvl.updateCode();" onclick="mvl.stopProp(event);" class="mvl-input mvl-input-standard" value="" autocorrect="off" autocapitalize="off" spellcheck="false">
+        <input type="text" id="code21" placeholder="enter code" oninput="mvl.updateCode();" onclick="mvl.stopProp(event);" class="mvl-input mvl-input-standard" value="" autocorrect="off" autocapitalize="off" spellcheck="false">
+        <input type="text" id="code22" placeholder="enter code" oninput="mvl.updateCode();" onclick="mvl.stopProp(event);" class="mvl-input mvl-input-standard" value="" autocorrect="off" autocapitalize="off" spellcheck="false">
+      </div>
+</div>
+<div id="question_overlay" class="mvl-overlay clickable" style="text-align: center;" onclick="mvl.closeQuestion();"><iframe src="question.html"></iframe></div>
+<script>window.LOG_UNIT="dc26";</script>
+<script src="../bridge.js"></script>
+</body>
+</html>

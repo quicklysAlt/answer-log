@@ -1,0 +1,1193 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Answer log</title>
+<meta name="claude:search" content="Dark brown and gold team log for the yearly Raitlin's Challenge puzzle at DEF CON, 2016 to 2026. Each year shows the puzzle board with its icons, five code boxes and a hidden sixth; click a counter to mark a code verified and click an icon to open the full puzzle image. Also has a Hippity answers list.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+  /* Layout: year links on top like the Minerval Lux home page, then the puzzle board in a square (icons joined to code boxes by thin lines), notes and image uploads underneath. Single look: black ground, brown and gold. */
+  :root {
+    --bg: #000000;
+    --panel: #13100D;
+    --raised: #352D24;
+    --line: #745F48;
+    --text: #997D60;
+    --gold: #B29270;
+    --passed-fg: #13100D;
+    --bad: #d9534f;
+    --font: Helvetica, Arial, "Helvetica Neue", sans-serif;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: linear-gradient(-90deg, #000000, #13100D, #000000) fixed, var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 16px;
+    line-height: 1.45;
+    min-height: 100vh;
+    padding-block: 26px 56px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .wrap { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+  h1 { margin: 0; text-align: center; font-weight: 400; font-size: clamp(1.2rem, 4.4vw, 1.6rem); letter-spacing: 0.25em; text-transform: uppercase; color: var(--text); text-wrap: balance; }
+  .sub { margin: 6px 0 0; text-align: center; font-size: 0.85rem; opacity: 0.8; }
+  a, button { font-family: inherit; }
+
+  .years { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 6px; }
+  .yr {
+    background: none; border: 1px solid transparent; border-radius: 5px; cursor: pointer;
+    color: var(--text); padding: 3px 9px; text-align: center; font-size: 1rem; line-height: 1.2;
+  }
+  .yr small { display: block; font-size: 0.68rem; opacity: 0.75; font-variant-numeric: tabular-nums; }
+  .yr:hover { color: #b99b78; text-decoration: underline; }
+  .yr[aria-selected="true"] { border-color: var(--line); color: var(--gold); }
+  .yr.done small { color: var(--gold); opacity: 1; }
+
+  .card { border: 1px solid #7F6849; border-radius: 10px; padding: 18px; background: rgba(19,16,13,0.55); }
+  .head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 14px; margin-bottom: 12px; }
+  .head h2 { margin: 0; font-weight: 400; letter-spacing: 0.2em; text-transform: uppercase; font-size: 1.05rem; color: var(--gold); }
+  .head span { font-size: 0.85rem; opacity: 0.85; }
+  .progress { background: var(--panel); border: 1px solid; position: relative; display: flex; height: 1rem; overflow: hidden; font-size: 0.75rem; border-radius: 0.25rem; margin-bottom: 16px; }
+  .progress > div { background: linear-gradient(#7F6850, #745F48); transition: width 0.6s ease; }
+  .progress > span { position: absolute; width: 100%; text-align: center; line-height: 0.9rem; color: var(--gold); mix-blend-mode: normal; text-shadow: 0 0 3px #000; }
+
+  /* ---- board, adapted from the site's own stylesheet ---- */
+  .square { position: relative; margin: 0 auto; --s: min(calc(100vw - 32px - 38px), 560px); width: var(--s); height: var(--s); text-align: center; }
+  .minerval-main-table { border: 0; border-collapse: collapse; width: 100%; height: 100%; }
+  .minerval-main-table td { height: 25%; width: 35%; padding: 0; position: relative; }
+  .minerval-main-table tr:nth-child(4) { height: 65%; }
+  .minerval-main-table tr:nth-child(1) td { height: 2%; width: 100%; text-align: center; }
+  .minerval-main-table tr:nth-child(2) td:nth-child(2) { width: 30%; min-width: 106px; }
+  .minerval-main-table tr:nth-child(3) td { height: 8%; }
+  .minerval-main-table tr:nth-child(3) td:nth-child(2) { width: 30%; }
+  .minerval-main-table tr:nth-child(4) td { width: 25%; vertical-align: top; }
+
+  .minerval-left-upper-upper { border: 1px #745F48 solid; height: 50%; border-bottom: 0; border-top: 0; border-right: 0; width: 50%; bottom: 0; right: 0; position: absolute; }
+  .minerval-left-middle-upper { border: 1px #745F48 solid; height: 26%; border-top: 0; border-right: 0; width: 50%; top: 0; right: 0; position: absolute; }
+  .minerval-left-middle-lower { border: 1px #745F48 solid; height: 33%; border-bottom: 0; border-right: 0; width: 28.5%; bottom: 0; right: 0; position: absolute; }
+  .minerval-left-lower-upper { border: 1px #745F48 solid; height: 50%; border-bottom: 0; border-top: 0; border-right: 0; width: 28.5%; top: 0; right: 0; position: absolute; }
+  .minerval-right-upper-upper { border: 1px #745F48 solid; height: 50%; border-bottom: 0; border-top: 0; border-left: 0; width: 50%; bottom: 0; left: 0; position: absolute; }
+  .minerval-right-middle-upper { border: 1px #745F48 solid; height: 47%; border-top: 0; border-left: 0; width: 50%; top: 0; left: 0; position: absolute; }
+  .minerval-right-middle-lower { border: 1px #745F48 solid; height: 13%; border-bottom: 0; border-left: 0; width: 28.5%; bottom: 0; left: 0; position: absolute; }
+  .minerval-right-lower-upper { border: 1px #745F48 solid; height: 30%; border-bottom: 0; border-top: 0; border-left: 0; width: 28.5%; top: 0; left: 0; position: absolute; }
+  .minerval-middle-upper-upper { border: 1px #745F48 solid; height: 88%; border-bottom: 0; border-top: 0; border-right: 0; width: 50%; bottom: 0; right: 0; position: absolute; }
+  .minerval-middle-lower-lower { border: 1px #745F48 solid; height: 30%; border-bottom: 0; border-top: 0; border-right: 0; width: 50%; top: 37px; right: 0; position: absolute; }
+
+  .minerval-count {
+    border: 1px solid #745F48; position: absolute; padding: 0 5px; color: #997D60; background-color: #13100D;
+    min-width: 24px; height: 22px; text-align: center; line-height: 20px; font-size: 17px; border-radius: 3px; cursor: pointer;
+    font-family: inherit; font-variant-numeric: tabular-nums;
+  }
+  .minerval-count:disabled { cursor: default; }
+  .minerval-count-passed { background: #745F48; color: #13100D; }
+  .minerval-left-middle-upper-count { top: 22%; right: 15%; }
+  .minerval-left-middle-lower-count { bottom: 30%; right: 4%; }
+  .minerval-right-middle-upper-count { top: 43%; left: 15%; }
+  .minerval-right-middle-lower-count { bottom: 10%; left: 4%; }
+  .minerval-upper-middle-upper-count { bottom: 15%; left: 50%; margin-left: -13px; }
+  .minerval-lower-middle-lower-count { top: 40px; left: 50%; margin-left: -12px; }
+
+  .minerval-puzzle-icon {
+    width: 50%; height: 50%; background-color: #352D24; margin: auto; position: absolute; left: 0; right: 0; top: 0; bottom: 0;
+    background-repeat: no-repeat; background-position: center; background-size: auto 100%;
+    border-radius: 5px; border: 1px solid #745F48; display: grid; place-items: center; padding: 0; color: #745F48;
+    font-size: 20px; font-family: inherit;
+  }
+  .minerval-puzzle-icon.clickable { cursor: pointer; }
+  .minerval-puzzle-icon.clickable:focus-visible, .minerval-count:focus-visible, .yr:focus-visible, .btn:focus-visible, .link:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .minerval-puzzle-1-icon { width: 40px; height: 40px; top: 10px; bottom: unset; }
+  .minerval-puzzle-2-icon { width: 62px; height: 104px; }
+  .minerval-puzzle-3-icon { width: 100px; height: 36px; font-size: 30px; text-align: center; padding: 0; background: linear-gradient(-90deg, #13100D -20%, #B29270, #13100D 140%); }
+  .minerval-puzzle-4-icon { width: 60px; height: 60px; left: -32px; right: unset; top: unset; bottom: -32px; }
+  .minerval-puzzle-5-icon { width: 38px; height: 38px; left: unset; right: -22px; top: unset; bottom: -22px; }
+  .minerval-puzzle-6-icon { width: 90px; height: 24px; font-size: 18px; text-align: center; padding: 0; left: -46px; right: unset; bottom: -26px; top: unset; background: linear-gradient(-90deg, #13100D -20%, #B29270 28%, #13100D 110%); }
+  .minerval-puzzle-icon.has-img { color: transparent; }
+  .minerval-puzzle-icon.solved { border-color: #B29270; box-shadow: 0 0 8px rgba(178,146,112,0.5); }
+  .textbox { width: 100%; height: 100%; background: transparent; border: 0; color: #13100D; font: inherit; font-weight: bold; text-align: center; padding: 0 2px; min-width: 0; }
+  .textbox::placeholder { color: rgba(19,16,13,0.45); }
+  .textbox:focus { outline: none; background: rgba(0,0,0,0.15); }
+
+  .minerval-input {
+    font-size: clamp(15px, 3.8vw, 20px); padding: 5px; font-family: Helvetica, Arial, sans-serif;
+    width: 100%; background-color: #13100D; border: solid 1px #745F48; color: #B29270; border-radius: 5px;
+    margin: 0 0 20px 0; text-align: center; letter-spacing: 0.03em;
+  }
+  .minerval-input::placeholder { color: #2D251D; opacity: 1; }
+  .minerval-input:focus { outline: none; border-color: #B29270; }
+  .minerval-input-passed { background: #745F48; color: #13100D; }
+  .minerval-input[readonly] { cursor: default; }
+  .pending6 { opacity: 0.4; }
+  .pending6:focus-within { opacity: 1; }
+
+  .slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px 18px; }
+  .slot { display: grid; grid-template-columns: 26px minmax(0, 1fr) 40px 34px; gap: 8px; align-items: center; }
+  .slot.hasicon { grid-template-columns: 26px 38px minmax(0, 1fr) 40px 34px; }
+  .sico { width: 38px; height: 38px; object-fit: cover; border: 1px solid #745F48; border-radius: 5px; background: #352D24; cursor: pointer; }
+  .slot .idx { text-align: right; color: var(--gold); font-variant-numeric: tabular-nums; }
+  .slot .minerval-input { margin: 0; font-size: 17px; }
+  .slot .minerval-count { position: static; }
+  .legend { text-align: center; font-size: 0.82rem; opacity: 0.85; margin: 34px 0 0; }
+  .msg { min-height: 1.3em; text-align: center; font-size: 0.85rem; margin: 6px 0 0; }
+  .msg.err { color: var(--bad); }
+
+  .lbl { display: block; margin: 20px 0 6px; font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase; opacity: 0.85; }
+  textarea, .field {
+    width: 100%; font: inherit; color: #B29270; background: #13100D; border: 1px solid #745F48; border-radius: 5px; padding: 8px 10px;
+  }
+  textarea { min-height: 76px; resize: vertical; }
+  textarea:focus, .field:focus { outline: none; border-color: #B29270; }
+  details.imgs { margin-top: 18px; border: 1px solid #3a3025; border-radius: 6px; padding: 8px 12px; }
+  details.imgs summary { cursor: pointer; font-size: 0.85rem; }
+  .imgrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 8px 0 0; font-size: 0.88rem; }
+  .imgrow b { min-width: 52px; font-weight: 400; color: var(--gold); }
+  .btn { font: inherit; font-weight: bold; color: #13100D; border: solid 1px #745F48; background: linear-gradient(#7F6850, #745F48); border-radius: 4px; padding: 6px 12px; cursor: pointer; }
+  .btn:disabled { opacity: 0.55; cursor: default; }
+  .link { background: none; border: 0; padding: 2px 4px; cursor: pointer; color: var(--text); font-size: 0.85rem; text-decoration: underline; }
+  .link.danger { color: var(--bad); }
+  .link:hover { color: #b99b78; }
+
+  .add { display: flex; gap: 8px; }
+  .add input { flex: 1; min-width: 0; }
+  .list { list-style: none; margin: 14px 0 0; padding: 0; }
+  .list li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 9px 10px; margin: 8px 0; background: #13100D; border-radius: 4px; }
+  .list code { flex: 1; min-width: 0; font-family: Helvetica, Arial, sans-serif; font-size: 1.1rem; color: #B29270; overflow-wrap: anywhere; }
+  .empty { opacity: 0.8; padding: 8px 0; }
+
+  .ov { position: fixed; z-index: 40; inset: 0; background: rgba(0,0,0,0.95); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 3% 2%; padding-top: max(3%, env(safe-area-inset-top, 0px)); cursor: pointer; }
+  .ov[hidden] { display: none; }
+  .ov img { max-width: 100%; max-height: 88vh; object-fit: contain; border: 1px solid #7F6849; }
+  .ov p { margin: 0; font-size: 0.9rem; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+  .tools { margin: 10px 0 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; font-size: 0.85rem; }
+  .tools[hidden] { display: none; }
+  .pending { color: var(--gold); }
+  .pbtn { background: none; border: 1px solid var(--line); border-radius: 5px; color: var(--gold); padding: 3px 9px; font-size: 0.85rem; cursor: pointer; }
+  .pbtn:hover { background: var(--raised); }
+  .pwout { font-family: ui-monospace, Menlo, Consolas, monospace; letter-spacing: 0.04em; }
+  .add label.solhint { display: flex; align-items: center; gap: 6px; margin: 0; }
+  .cardbox { margin: 0 0 16px; }
+  .cardbox > summary { cursor: pointer; font-size: 0.85rem; color: var(--gold); letter-spacing: 0.15em; text-transform: uppercase; padding: 2px 0; }
+  .card3d { position: relative; width: min(86vw, 300px); aspect-ratio: 1 / 1; margin: 12px auto 8px; transform-style: preserve-3d; transition: transform 1.4s; cursor: pointer; }
+  .card3d.slow { transition-duration: 4s; }
+  .card3d > img { position: absolute; top: 0; bottom: 0; left: 0; right: 0; margin: auto; max-width: 100%; max-height: 100%; width: auto; height: auto; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 5%; box-shadow: 0 0 14px rgba(255, 255, 255, 0.3); }
+  .card3d > img:nth-child(even) { transform: translateZ(-1px) rotateY(180deg); }
+  .card3d > img:nth-child(n+3) { display: none; }
+  .card3d.flip { transform: rotateY(-180deg); }
+  .valbox { display: block; width: min(92vw, 420px); height: auto; margin: 10px auto 6px; }
+  .solvedrow { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px; font-size: 0.85rem; color: var(--gold); margin: 6px 0 4px; }
+  .sthumb { display: flex; flex-direction: column; align-items: center; gap: 3px; color: inherit; text-decoration: none; font-size: 0.75rem; }
+  .sthumb img { height: 96px; width: auto; max-width: 160px; object-fit: contain; border: 1px solid var(--line); border-radius: 4px; background: #fff; }
+  .sthumb:hover img { border-color: var(--gold); }
+  .solbtn { font: inherit; font-size: 0.85rem; line-height: 1; color: var(--text); background: none; border: 1px solid var(--line); border-radius: 4px; padding: 7px 0; width: 100%; cursor: pointer; opacity: 0.55; }
+  .solbtn.has { color: var(--gold); border-color: var(--gold); opacity: 1; }
+  .solbtn:hover { background: var(--raised); opacity: 1; }
+  .solbtn.minerval-solbtn { position: absolute; margin: 0; width: 22px; height: 22px; padding: 0; z-index: 3; border-radius: 50%; font-size: 14px; font-weight: bold; line-height: 20px; background: #13100D; color: #997D60; opacity: 0.85; }
+  .solbtn.minerval-solbtn.has { color: var(--gold); opacity: 1; }
+  .solbtn { font-weight: bold; }
+  .solrow { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin: 14px 0 0; font-size: 0.85rem; color: var(--gold); }
+  .solrow .solbtn { width: auto; padding: 5px 10px; }
+  .solov { position: fixed; inset: 0; z-index: 30; background: rgba(0, 0, 0, 0.9); display: flex; align-items: center; justify-content: center; padding: 3vh 3vw; }
+  .solov[hidden] { display: none; }
+  .solbox { width: min(640px, 100%); max-height: 94vh; overflow-y: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px 16px; color: var(--text); }
+  .solhead { display: flex; justify-content: space-between; align-items: center; gap: 10px; color: var(--gold); }
+  .solans { margin: 10px 0 0; } .solans code { color: var(--gold); overflow-wrap: anywhere; }
+  .soltext { margin: 12px 0 0; line-height: 1.5; overflow-wrap: anywhere; white-space: normal; }
+  .soltext a { color: var(--gold); }
+  .solhint { margin: 0 0 8px; font-size: 0.85rem; opacity: 0.85; }
+  .solbox textarea, .solbox .field { width: 100%; margin: 0 0 8px; }
+  .solact { display: flex; gap: 10px; align-items: center; }
+  .solimgs { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0 0; }
+  .solimgs figure { margin: 0; flex: 1 1 100%; text-align: center; }
+  .solimgs.small figure { flex: 0 0 auto; }
+  .solimgs img { max-width: 100%; max-height: 360px; border: 1px solid var(--line); border-radius: 4px; background: #fff; cursor: zoom-in; }
+  .solimgs.small img { max-height: 90px; cursor: default; }
+  .solfile { width: 100%; margin: 0 0 8px; color: var(--text); font-size: 0.85rem; }
+  .sugimg { max-height: 70px; max-width: 120px; margin: 4px 6px 0 0; border: 1px solid var(--line); border-radius: 3px; }
+  .sugx { flex-basis: 100%; font-size: 0.85rem; opacity: 0.9; overflow-wrap: anywhere; white-space: pre-wrap; }
+  .repbox { margin: 8px 0 12px; }
+  .repbar { display: flex; justify-content: flex-end; margin-bottom: 4px; }
+  .repframe { display: block; width: 100%; aspect-ratio: 1 / 1; max-height: 92vh; border: 1px solid var(--line); border-radius: 6px; background: #100800; }
+  .repbox.repfull { position: fixed; inset: 0; z-index: 25; background: #000; margin: 0; padding: 6px; display: flex; flex-direction: column; }
+  .repbox.repfull .repbar { justify-content: flex-start; }
+  body.noscroll { overflow: hidden; }
+  .head h2 a { color: inherit; text-decoration: none; border-bottom: 1px dotted var(--line); }
+  .head h2 a:hover { border-bottom-style: solid; }
+  @media (prefers-reduced-motion: reduce) { .card3d, .card3d.slow { transition-duration: 0.01s; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Raitlin's Challenge</h1>
+    <p class="sub">Team log · DEF CON 24 to 34</p>
+    <div class="tools"><button type="button" class="pbtn" id="copyBtn">Export codes</button>
+      <button type="button" class="pbtn" id="pwBtn" hidden>Team password</button></div>
+    <div class="tools pending" id="pending" hidden></div>
+  </header>
+  <nav class="years" id="years" role="tablist" aria-label="Year"></nav>
+  <main class="card" id="view"><p class="empty">Loading…</p></main>
+</div>
+<div class="ov" id="ov" hidden role="dialog" aria-label="Puzzle image"><img id="ovImg" alt="Full puzzle image"><p id="ovMsg"></p></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="firebase-shim.js"></script>
+<script>
+(function () {
+  var FIRST = 24, LAST = 34;                      // DEF CON 24 (2016) to DEF CON 34 (2026)
+  // Puzzles per edition, from the site's own status page.
+  var TOTAL = { dc24: 6, dc25: 24, dc26: 22, dc27: 20, dc28: 22, dc29: 15, dc30: 15, dc31: 15, dc32: 15, dc33: 15, dc34: 15, hippity: 7, valentine: 11 };
+  var LEN = { 1: 10, 2: 8, 3: 8, 4: 8, 5: 8, 6: 8 };
+  var COUNT_CLASS = { 1: "minerval-upper-middle-upper-count", 2: "minerval-left-middle-upper-count", 3: "minerval-right-middle-upper-count", 4: "minerval-left-middle-lower-count", 5: "minerval-right-middle-lower-count", 6: "minerval-lower-middle-lower-count" };
+
+  var LENS = {"valentine": [13, 33, 12, 16, 49, 11, 9, 14, 41, 30, 59], "dc25": [23, 99, 9, 15, 30, 10, 27, 17, 39, 14, 35, 35, 23, 7, 15, 23, 15, 29, 16, 8, 50, 15, 28, 11], "dc26": [26, 43, 30, 11, 10, 24, 35, 15, 99, 9, 10, 13, 0, 15, 19, 79, 31, 44, 10, 12, 14, 17], "dc27": [28, 13, 13, 13, 20, 10, 20, 14, 13, 16, 20, 14, 20, 32, 14, 9, 12, 70, 104, 1], "dc28": [20, 80, 18, 20, 32, 55, 14, 18, 13, 23, 9, 11, 17, 19, 23, 15, 21, 16, 14, 13, 11, 6], "dc29": [9, 16, 13, 13, 33, 19, 19, 29, 27, 14, 27, 18, 16, 10, 21], "dc30": [13, 15, 12, 19, 4, 11, 17, 16, 14, 9, 11, 20, 17, 8, 26], "dc31": [11, 11, 13, 12, 15, 29, 12, 14, 30, 29, 13, 8, 17, 14, 25], "dc32": [9, 27, 12, 17, 16, 31, 18, 48, 10, 12, 20, 12, 10, 15, 22], "dc33": [13, 18, 17, 13, 13, 18, 11, 8, 17, 33, 32, 29, 12, 32, 34], "dc34": [24, 9, 9, 9, 15, 52, 31, 48, 11, 11, 14, 19, 22, 28, 20], "hippity": [46, 12, 16, 21, 15, 9, 10]};
+  var ICONS = {"dc24-5": "img/icons/dc24-5.webp", "dc24-1": "img/icons/dc24-1.webp", "dc24-2": "img/icons/dc24-2.webp", "dc24-4": "img/icons/dc24-4.webp", "dc27-0": "img/icons/dc27-0.webp", "dc27-1": "img/icons/dc27-1.webp", "dc27-2": "img/icons/dc27-2.webp", "dc27-3": "img/icons/dc27-3.webp", "dc27-4": "img/icons/dc27-4.webp", "dc27-5": "img/icons/dc27-5.webp", "dc27-6": "img/icons/dc27-6.webp", "dc27-7": "img/icons/dc27-7.webp", "dc27-8": "img/icons/dc27-8.webp", "dc27-9": "img/icons/dc27-9.webp", "dc27-10": "img/icons/dc27-10.webp", "dc27-11": "img/icons/dc27-11.webp", "dc27-12": "img/icons/dc27-12.webp", "dc27-13": "img/icons/dc27-13.webp", "dc27-14": "img/icons/dc27-14.webp", "dc27-15": "img/icons/dc27-15.webp", "dc27-16": "img/icons/dc27-16.webp", "dc27-17": "img/icons/dc27-17.webp", "dc27-18": "img/icons/dc27-18.webp", "dc27-19": "img/icons/dc27-19.webp", "dc28-0": "img/icons/dc28-0.webp", "dc28-1": "img/icons/dc28-1.webp", "dc28-2": "img/icons/dc28-2.webp", "dc28-3": "img/icons/dc28-3.webp", "dc28-4": "img/icons/dc28-4.webp", "dc28-5": "img/icons/dc28-5.webp", "dc28-6": "img/icons/dc28-6.webp", "dc28-7": "img/icons/dc28-7.webp", "dc28-8": "img/icons/dc28-8.webp", "dc28-9": "img/icons/dc28-9.webp", "dc28-10": "img/icons/dc28-10.webp", "dc28-11": "img/icons/dc28-11.webp", "dc28-12": "img/icons/dc28-12.webp", "dc28-13": "img/icons/dc28-13.webp", "dc28-14": "img/icons/dc28-14.webp", "dc28-15": "img/icons/dc28-15.webp", "dc28-16": "img/icons/dc28-16.webp", "dc28-17": "img/icons/dc28-17.webp", "dc28-18": "img/icons/dc28-18.webp", "dc28-19": "img/icons/dc28-19.webp", "dc28-20": "img/icons/dc28-20.webp", "dc28-21": "img/icons/dc28-21.webp", "dc29-0": "img/icons/dc29-0.webp", "dc29-1": "img/icons/dc29-1.webp", "dc29-2": "img/icons/dc29-2.webp", "dc29-3": "img/icons/dc29-3.webp", "dc29-4": "img/icons/dc29-4.webp", "dc29-5": "img/icons/dc29-5.webp", "dc29-6": "img/icons/dc29-6.webp", "dc29-7": "img/icons/dc29-7.webp", "dc29-8": "img/icons/dc29-8.webp", "dc29-9": "img/icons/dc29-9.webp", "dc29-10": "img/icons/dc29-10.webp", "dc29-11": "img/icons/dc29-11.webp", "dc29-12": "img/icons/dc29-12.webp", "dc29-13": "img/icons/dc29-13.webp", "dc29-14": "img/icons/dc29-14.webp", "dc30-0": "img/icons/dc30-0.webp", "dc30-1": "img/icons/dc30-1.webp", "dc30-2": "img/icons/dc30-2.webp", "dc30-3": "img/icons/dc30-3.webp", "dc30-4": "img/icons/dc30-4.webp", "dc30-5": "img/icons/dc30-5.webp", "dc30-6": "img/icons/dc30-6.webp", "dc30-7": "img/icons/dc30-7.webp", "dc30-8": "img/icons/dc30-8.webp", "dc30-9": "img/icons/dc30-9.webp", "dc30-10": "img/icons/dc30-10.webp", "dc30-11": "img/icons/dc30-11.webp", "dc30-12": "img/icons/dc30-12.webp", "dc30-13": "img/icons/dc30-13.webp", "dc30-14": "img/icons/dc30-14.webp", "dc31-0": "img/icons/dc31-0.webp", "dc31-1": "img/icons/dc31-1.webp", "dc31-2": "img/icons/dc31-2.webp", "dc31-3": "img/icons/dc31-3.webp", "dc31-4": "img/icons/dc31-4.webp", "dc31-5": "img/icons/dc31-5.webp", "dc31-6": "img/icons/dc31-6.webp", "dc31-7": "img/icons/dc31-7.webp", "dc31-8": "img/icons/dc31-8.webp", "dc31-9": "img/icons/dc31-9.webp", "dc31-10": "img/icons/dc31-10.webp", "dc31-11": "img/icons/dc31-11.webp", "dc31-12": "img/icons/dc31-12.webp", "dc31-13": "img/icons/dc31-13.webp", "dc31-14": "img/icons/dc31-14.webp", "dc32-0": "img/icons/dc32-0.webp", "dc32-1": "img/icons/dc32-1.webp", "dc32-2": "img/icons/dc32-2.webp", "dc32-3": "img/icons/dc32-3.webp", "dc32-4": "img/icons/dc32-4.webp", "dc32-5": "img/icons/dc32-5.webp", "dc32-6": "img/icons/dc32-6.webp", "dc32-7": "img/icons/dc32-7.webp", "dc32-8": "img/icons/dc32-8.webp", "dc32-9": "img/icons/dc32-9.webp", "dc32-10": "img/icons/dc32-10.webp", "dc32-11": "img/icons/dc32-11.webp", "dc32-12": "img/icons/dc32-12.webp", "dc32-13": "img/icons/dc32-13.webp", "dc32-14": "img/icons/dc32-14.webp", "dc33-0": "img/icons/dc33-0.webp", "dc33-1": "img/icons/dc33-1.webp", "dc33-2": "img/icons/dc33-2.webp", "dc33-3": "img/icons/dc33-3.webp", "dc33-4": "img/icons/dc33-4.webp", "dc33-5": "img/icons/dc33-5.webp", "dc33-6": "img/icons/dc33-6.webp", "dc33-7": "img/icons/dc33-7.webp", "dc33-8": "img/icons/dc33-8.webp", "dc33-9": "img/icons/dc33-9.webp", "dc33-10": "img/icons/dc33-10.webp", "dc33-11": "img/icons/dc33-11.webp", "dc33-12": "img/icons/dc33-12.webp", "dc33-13": "img/icons/dc33-13.webp", "dc33-14": "img/icons/dc33-14.webp", "dc34-0": "img/icons/dc34-0.webp", "dc34-1": "img/icons/dc34-1.webp", "dc34-2": "img/icons/dc34-2.webp", "dc34-3": "img/icons/dc34-3.webp", "dc34-4": "img/icons/dc34-4.webp", "dc34-5": "img/icons/dc34-5.webp", "dc34-6": "img/icons/dc34-6.webp", "dc34-7": "img/icons/dc34-7.webp", "dc34-8": "img/icons/dc34-8.webp", "dc34-9": "img/icons/dc34-9.webp", "dc34-10": "img/icons/dc34-10.webp", "dc34-11": "img/icons/dc34-11.webp", "dc34-12": "img/icons/dc34-12.webp", "dc34-13": "img/icons/dc34-13.webp", "dc34-14": "img/icons/dc34-14.webp", "hippity-0": "img/icons/hippity-0.webp", "hippity-1": "img/icons/hippity-1.webp", "hippity-2": "img/icons/hippity-2.webp", "hippity-3": "img/icons/hippity-3.webp", "hippity-4": "img/icons/hippity-4.webp", "hippity-5": "img/icons/hippity-5.webp", "hippity-6": "img/icons/hippity-6.webp", "dc25-1": "img/icons/dc25-1.webp", "dc25-2": "img/icons/dc25-2.webp", "dc25-3": "img/icons/dc25-3.webp", "dc25-4": "img/icons/dc25-4.webp", "dc25-5": "img/icons/dc25-5.webp", "dc25-6": "img/icons/dc25-6.webp", "dc25-7": "img/icons/dc25-7.webp", "dc25-8": "img/icons/dc25-8.webp", "dc25-9": "img/icons/dc25-9.webp", "dc25-10": "img/icons/dc25-10.webp", "dc25-11": "img/icons/dc25-11.webp", "dc25-12": "img/icons/dc25-12.webp", "dc25-13": "img/icons/dc25-13.webp", "dc25-14": "img/icons/dc25-14.webp", "dc25-15": "img/icons/dc25-15.webp", "dc25-16": "img/icons/dc25-16.webp", "dc25-17": "img/icons/dc25-17.webp", "dc25-18": "img/icons/dc25-18.webp", "dc25-19": "img/icons/dc25-19.webp", "dc25-20": "img/icons/dc25-20.webp", "dc25-21": "img/icons/dc25-21.webp", "dc25-22": "img/icons/dc25-22.webp", "dc25-23": "img/icons/dc25-23.webp", "dc25-24": "img/icons/dc25-24.webp", "dc26-1": "img/icons/dc26-1.webp", "dc26-2": "img/icons/dc26-2.webp", "dc26-3": "img/icons/dc26-3.webp", "dc26-4": "img/icons/dc26-4.webp", "dc26-5": "img/icons/dc26-5.webp", "dc26-6": "img/icons/dc26-6.webp", "dc26-7": "img/icons/dc26-7.webp", "dc26-8": "img/icons/dc26-8.webp", "dc26-9": "img/icons/dc26-9.webp", "dc26-10": "img/icons/dc26-10.webp", "dc26-11": "img/icons/dc26-11.webp", "dc26-12": "img/icons/dc26-12.webp", "dc26-13": "img/icons/dc26-13.webp", "dc26-14": "img/icons/dc26-14.webp", "dc26-15": "img/icons/dc26-15.webp", "dc26-16": "img/icons/dc26-16.webp", "dc26-17": "img/icons/dc26-17.webp", "dc26-18": "img/icons/dc26-18.webp", "dc26-19": "img/icons/dc26-19.webp", "dc26-20": "img/icons/dc26-20.webp", "dc26-21": "img/icons/dc26-21.webp", "dc26-22": "img/icons/dc26-22.webp"};
+  var FULL = {"dc25-1": "img/full/dc25-1.webp", "dc25-2": "img/full/dc25-2.webp", "dc25-3": "img/full/dc25-3.webp", "dc25-4": "img/full/dc25-4.webp", "dc25-5": "img/full/dc25-5.webp", "dc25-6": "img/full/dc25-6.webp", "dc25-7": "img/full/dc25-7.webp", "dc25-8": "img/full/dc25-8.webp", "dc25-9": "img/full/dc25-9.webp", "dc25-10": "img/full/dc25-10.webp", "dc25-11": "img/full/dc25-11.webp", "dc25-12": "img/full/dc25-12.webp", "dc25-13": "img/full/dc25-13.webp", "dc25-14": "img/full/dc25-14.webp", "dc25-15": "img/full/dc25-15.webp", "dc25-16": "img/full/dc25-16.webp", "dc25-17": "img/full/dc25-17.webp", "dc25-18": "img/full/dc25-18.webp", "dc25-19": "img/full/dc25-19.webp", "dc25-20": "img/full/dc25-20.webp", "dc25-21": "img/full/dc25-21.webp", "dc25-22": "img/full/dc25-22.webp", "dc25-23": "img/full/dc25-23.webp", "dc25-24": "img/full/dc25-24.webp", "dc26-1": "img/full/dc26-1.webp", "dc26-2": "img/full/dc26-2.webp", "dc26-3": "img/full/dc26-3.webp", "dc26-4": "img/full/dc26-4.webp", "dc26-5": "img/full/dc26-5.webp", "dc26-6": "img/full/dc26-6.webp", "dc26-7": "img/full/dc26-7.webp", "dc26-8": "img/full/dc26-8.webp", "dc26-9": "img/full/dc26-9.webp", "dc26-10": "img/full/dc26-10.webp", "dc26-11": "img/full/dc26-11.webp", "dc26-12": "img/full/dc26-12.webp", "dc26-13": "img/full/dc26-13.webp", "dc26-14": "img/full/dc26-14.webp", "dc26-15": "img/full/dc26-15.webp", "dc26-16": "img/full/dc26-16.webp", "dc26-17": "img/full/dc26-17.webp", "dc26-18": "img/full/dc26-18.webp", "dc26-19": "img/full/dc26-19.webp", "dc26-20": "img/full/dc26-20.webp", "dc26-21": "img/full/dc26-21.webp", "dc26-22": "img/full/dc26-22.webp", "dc27-0": "img/full/dc27-0.webp", "dc27-1": "img/full/dc27-1.webp", "dc27-2": "img/full/dc27-2.webp", "dc27-3": "img/full/dc27-3.webp", "dc27-4": "img/full/dc27-4.webp", "dc27-5": "img/full/dc27-5.webp", "dc27-6": "img/full/dc27-6.webp", "dc27-7": "img/full/dc27-7.webp", "dc27-8": "img/full/dc27-8.webp", "dc27-9": "img/full/dc27-9.webp", "dc27-10": "img/full/dc27-10.webp", "dc27-11": "img/full/dc27-11.webp", "dc27-12": "img/full/dc27-12.webp", "dc27-13": "img/full/dc27-13.webp", "dc27-14": "img/full/dc27-14.webp", "dc27-15": "img/full/dc27-15.webp", "dc27-16": "img/full/dc27-16.webp", "dc27-17": "img/full/dc27-17.webp", "dc27-18": "img/full/dc27-18.webp", "dc27-19": "img/full/dc27-19.webp", "dc28-0": "img/full/dc28-0.webp", "dc28-1": "img/full/dc28-1.webp", "dc28-2": "img/full/dc28-2.webp", "dc28-3": "img/full/dc28-3.webp", "dc28-4": "img/full/dc28-4.webp", "dc28-5": "img/full/dc28-5.webp", "dc28-6": "img/full/dc28-6.webp", "dc28-7": "img/full/dc28-7.webp", "dc28-8": "img/full/dc28-8.webp", "dc28-9": "img/full/dc28-9.webp", "dc28-10": "img/full/dc28-10.webp", "dc28-11": "img/full/dc28-11.webp", "dc28-12": "img/full/dc28-12.webp", "dc28-13": "img/full/dc28-13.webp", "dc28-14": "img/full/dc28-14.webp", "dc28-15": "img/full/dc28-15.webp", "dc28-16": "img/full/dc28-16.webp", "dc28-17": "img/full/dc28-17.webp", "dc28-18": "img/full/dc28-18.webp", "dc28-19": "img/full/dc28-19.webp", "dc28-20": "img/full/dc28-20.webp", "dc28-21": "img/full/dc28-21.webp", "dc29-0": "img/full/dc29-0.webp", "dc29-1": "img/full/dc29-1.webp", "dc29-2": "img/full/dc29-2.webp", "dc29-3": "img/full/dc29-3.webp", "dc29-4": "img/full/dc29-4.webp", "dc29-5": "img/full/dc29-5.webp", "dc29-6": "img/full/dc29-6.webp", "dc29-7": "img/full/dc29-7.webp", "dc29-8": "img/full/dc29-8.webp", "dc29-9": "img/full/dc29-9.webp", "dc29-10": "img/full/dc29-10.webp", "dc29-11": "img/full/dc29-11.webp", "dc29-12": "img/full/dc29-12.webp", "dc29-13": "img/full/dc29-13.webp", "dc29-14": "img/full/dc29-14.webp", "dc30-0": "img/full/dc30-0.webp", "dc30-1": "img/full/dc30-1.webp", "dc30-2": "img/full/dc30-2.webp", "dc30-3": "img/full/dc30-3.webp", "dc30-4": "img/full/dc30-4.webp", "dc30-5": "img/full/dc30-5.webp", "dc30-6": "img/full/dc30-6.webp", "dc30-7": "img/full/dc30-7.webp", "dc30-8": "img/full/dc30-8.webp", "dc30-9": "img/full/dc30-9.webp", "dc30-10": "img/full/dc30-10.webp", "dc30-11": "img/full/dc30-11.webp", "dc30-12": "img/full/dc30-12.webp", "dc30-13": "img/full/dc30-13.webp", "dc30-14": "img/full/dc30-14.webp", "dc31-0": "img/full/dc31-0.webp", "dc31-1": "img/full/dc31-1.webp", "dc31-2": "img/full/dc31-2.webp", "dc31-3": "img/full/dc31-3.webp", "dc31-4": "img/full/dc31-4.webp", "dc31-5": "img/full/dc31-5.webp", "dc31-6": "img/full/dc31-6.webp", "dc31-7": "img/full/dc31-7.webp", "dc31-8": "img/full/dc31-8.webp", "dc31-9": "img/full/dc31-9.webp", "dc31-10": "img/full/dc31-10.webp", "dc31-11": "img/full/dc31-11.webp", "dc31-12": "img/full/dc31-12.webp", "dc31-13": "img/full/dc31-13.webp", "dc31-14": "img/full/dc31-14.webp", "dc32-0": "img/full/dc32-0.webp", "dc32-1": "img/full/dc32-1.webp", "dc32-2": "img/full/dc32-2.webp", "dc32-3": "img/full/dc32-3.webp", "dc32-4": "img/full/dc32-4.webp", "dc32-5": "img/full/dc32-5.webp", "dc32-6": "img/full/dc32-6.webp", "dc32-7": "img/full/dc32-7.webp", "dc32-8": "img/full/dc32-8.webp", "dc32-9": "img/full/dc32-9.webp", "dc32-10": "img/full/dc32-10.webp", "dc32-11": "img/full/dc32-11.webp", "dc32-12": "img/full/dc32-12.webp", "dc32-13": "img/full/dc32-13.webp", "dc32-14": "img/full/dc32-14.webp", "dc33-0": "img/full/dc33-0.webp", "dc33-1": "img/full/dc33-1.webp", "dc33-2": "img/full/dc33-2.webp", "dc33-3": "img/full/dc33-3.webp", "dc33-4": "img/full/dc33-4.webp", "dc33-5": "img/full/dc33-5.webp", "dc33-6": "img/full/dc33-6.webp", "dc33-7": "img/full/dc33-7.webp", "dc33-8": "img/full/dc33-8.webp", "dc33-9": "img/full/dc33-9.webp", "dc33-10": "img/full/dc33-10.webp", "dc33-11": "img/full/dc33-11.webp", "dc33-12": "img/full/dc33-12.webp", "dc33-13": "img/full/dc33-13.webp", "dc33-14": "img/full/dc33-14.webp", "dc34-0": "img/full/dc34-0.webp", "dc34-1": "img/full/dc34-1.webp", "dc34-2": "img/full/dc34-2.webp", "dc34-3": "img/full/dc34-3.webp", "dc34-4": "img/full/dc34-4.webp", "dc34-5": "img/full/dc34-5.webp", "dc34-6": "img/full/dc34-6.webp", "dc34-7": "img/full/dc34-7.webp", "dc34-8": "img/full/dc34-8.webp", "dc34-9": "img/full/dc34-9.webp", "dc34-10": "img/full/dc34-10.webp", "dc34-11": "img/full/dc34-11.webp", "dc34-12": "img/full/dc34-12.webp", "dc34-13": "img/full/dc34-13.webp", "dc34-14": "img/full/dc34-14.webp", "hippity-0": "img/full/hippity-0.webp", "hippity-1": "img/full/hippity-1.webp", "hippity-2": "img/full/hippity-2.webp", "hippity-3": "img/full/hippity-3.webp", "hippity-4": "img/full/hippity-4.webp", "hippity-5": "img/full/hippity-5.webp", "hippity-6": "img/full/hippity-6.webp", "dc24-1": "img/full/dc24-1.webp", "dc24-2": "img/full/dc24-2.webp", "dc24-4": "img/full/dc24-4.webp", "dc24-5": "img/full/dc24-5.webp"};
+  /* Valentine's 2021: icons and puzzle images live in the valentine/ folder */
+  function valSrc(n) { return "img/valentine/" + n; }
+  var VAL_FULL = ["puzzle-0.jpg", "puzzle-1.png", "puzzle-2.jpg", "puzzle-3.jpg", "puzzle-4.png", "puzzle-5.jpg", "puzzle-6.png", "puzzle-7-x20.png", "puzzle-8.png", "puzzle-9.png", "puzzle-10.png"];
+  for (var vi = 0; vi < 11; vi++) { ICONS["valentine-" + vi] = valSrc("puzzle-icon-" + vi + ".png"); FULL["valentine-" + vi] = valSrc(VAL_FULL[vi]); }
+  function base(u) { return SPECIAL[u] || +u.slice(2) >= 27 ? 0 : 1; }
+  var CLUE = { "dc24-3": { text: "1 2 3 4" }, "dc24-6": { text: "a number", hint: "it is conspicuously inconspicuous" } };
+  function blobSrc(x) { return /^data:/.test(x) ? x : "/_blob/" + x; }
+  var db = null, assets = null, canWrite = true;
+  var codes = {}, icons = {}, hip = [];
+  var loaded = { codes: false, icons: false };
+  var failed = false, current = null, board = null, grid = null;
+  var chain = {}, timers = {}, delArmed = null, delTimer = null;
+
+  var $ = function (id) { return document.getElementById(id); };
+  function h(tag, attrs, kids) {
+    var el = document.createElement(tag);
+    if (attrs) for (var k in attrs) {
+      if (k === "class") el.className = attrs[k];
+      else if (k === "text") el.textContent = attrs[k];
+      else el.setAttribute(k, attrs[k]);
+    }
+    (kids || []).forEach(function (c) { if (c) el.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
+    return el;
+  }
+  function norm(s) { return String(s || "").trim().toLowerCase().replace(/\s+/g, " "); }
+  function year(n) { return 1992 + n; }
+  /* editions that are not a DEF CON year */
+  var SPECIAL = {
+    hippity:   { short: "Hippity",   tab: "Hippity",   name: "Hippity",          link: "https://hippity.minervallux.com/challenge" },
+    valentine: { short: "Valentine", tab: "Valentine", name: "Valentine's 2021", year: 2021, link: "https://ccv2021.minervallux.com/challenge/" }
+  };
+  function nameOf(u) { return SPECIAL[u] ? SPECIAL[u].name : "DEF CON " + u.slice(2); }
+  function shortOf(u) { return SPECIAL[u] ? SPECIAL[u].short : "DC" + u.slice(2); }
+  function linkOf(u) { return SPECIAL[u] ? SPECIAL[u].link : "https://" + u + ".minervallux.com/challenge"; }
+  function titleLink(u) { return h("a", { href: linkOf(u), target: "_blank", rel: "noopener", title: "Open the challenge", text: nameOf(u) }); }
+  function ids() { var t = []; for (var n = FIRST; n <= LAST; n++) t.push("dc" + n); t.push("hippity"); t.push("valentine"); return t; }
+  function normCode(c) { return String(c || "").toLowerCase().replace(/[^\da-z*]+/g, " ").trim(); }
+  function lenOf(u, s) { return u === "dc24" ? (LEN[s] || 0) : ((LENS[u] || [])[s - base(u)] || 0); }
+  function isComplete(u, s, code) { var L = lenOf(u, s), c = String(code || "").trim(); return !!(L > 0 && c && (c.length === L || normCode(c).length === L)); }
+  /* a puzzle counts as done (lit) when it has its answer: the code has the expected length, or it was marked verified */
+  function isDone(u, s) { var r = codes[u + "-" + s]; return !!(r && r.code && (r.verified || isComplete(u, s, r.code))); }
+  function verifiedCount(u) {
+    var c = 0;
+    for (var s = base(u); s < base(u) + TOTAL[u]; s++) { if (isDone(u, s)) c++; }
+    return c;
+  }
+  function setMsg(text, err) { var m = $("msg"); if (!m) return; m.textContent = text; m.className = "msg" + (err ? " err" : ""); }
+  function queue(key, fn) {
+    chain[key] = (chain[key] || Promise.resolve()).then(fn).catch(function (e) {
+      setMsg(e && (e.code === "invalid_argument" || e.code === "permission-denied") ? "You can view this page but not edit it." : "Could not save. Check your connection.", true);
+    });
+    return chain[key];
+  }
+
+  /* ---------- year links ---------- */
+  function renderYears() {
+    var box = $("years"); box.textContent = "";
+    ids().forEach(function (id) {
+      var top, sub, done = false;
+      var v = verifiedCount(id);
+      done = v === TOTAL[id];
+      top = SPECIAL[id] ? SPECIAL[id].tab : String(year(+id.slice(2)));
+      sub = v + "/" + TOTAL[id];
+      var b = h("button", { class: "yr" + (done ? " done" : ""), type: "button", role: "tab", "aria-selected": String(id === current), title: nameOf(id) }, [top, h("small", { text: sub })]);
+      b.addEventListener("click", function () { location.hash = id; });
+      box.appendChild(b);
+    });
+  }
+
+  /* ---------- saving ---------- */
+  function saveCode(dc, slot) {
+    var key = "dc" + dc + "-" + slot, b = board;
+    if (!b || !db || b.dc !== dc) return;
+    var code = b.inputs[slot].value.trim(), verified = !!b.verified[slot];
+    queue("c" + key, function () {
+      var ref = db.doc("codes/" + key);
+      if (!code && !verified) return ref.delete();
+      return ref.set({ dc: dc, slot: slot, code: code, verified: verified });
+    });
+  }
+  function saveIcon(key, patch) {
+    return queue("i" + key, function () {
+      var next = Object.assign({}, icons[key] || {}, patch);
+      icons[key] = next;
+      return db.doc("icons/" + key).set(next);
+    });
+  }
+  function upload(dc, slot, field, btn) {
+    var file = h("input", { type: "file", accept: "image/*" });
+    file.addEventListener("change", function () {
+      var f = file.files && file.files[0]; if (!f) return;
+      var old = btn.textContent; btn.textContent = "Uploading…"; btn.disabled = true;
+      assets.upload(f).then(function (res) {
+        var patch = {}; patch[field] = res.id;
+        return saveIcon("dc" + dc + "-" + slot, patch);
+      }).catch(function (e) { setMsg(e && e.message ? e.message : "Upload failed.", true); })
+        .then(function () { btn.textContent = old; btn.disabled = false; });
+    });
+    file.click();
+  }
+
+  /* ---------- viewer ---------- */
+  function openViewer(dc, slot) { openViewerKey((dc === 0 ? "hippity" : "dc" + dc) + "-" + slot); }
+  function openViewerKey(k) {
+    var ic = icons[k] || {};
+    var id = ic.full || ic.asset;
+    var src = ic.full ? blobSrc(ic.full) : FULL[k] || (ic.asset ? blobSrc(ic.asset) : ICONS[k]);
+    $("ovImg").hidden = !src;
+    if (src) $("ovImg").src = src;
+    $("ovMsg").textContent = src ? "" : "No image uploaded for this puzzle yet.";
+    $("ov").hidden = false;
+  }
+  $("ov").addEventListener("click", function () { $("ov").hidden = true; });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") $("ov").hidden = true; });
+
+  /* ---------- DC board ---------- */
+  function boardHTML() {
+    var inputs = "";
+    for (var k = 1; k <= 5; k++) inputs += '<input type="text" class="minerval-input" data-code="' + k + '" placeholder="enter code" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" aria-label="Code ' + k + '">';
+    return '' +
+    '<div class="square"><table class="minerval-main-table">' +
+    '<tr><td colspan="4"></td></tr>' +
+    '<tr>' +
+      '<td><div class="minerval-left-upper-upper"></div><div class="minerval-puzzle-icon minerval-puzzle-2-icon clickable" data-slot="2" role="button" tabindex="0" aria-label="Open puzzle 2"></div></td>' +
+      '<td colspan="2"><div class="minerval-middle-upper-upper"></div><button type="button" class="minerval-count ' + COUNT_CLASS[1] + '" data-count="1">10</button><div class="minerval-puzzle-icon minerval-puzzle-1-icon clickable" data-slot="1" role="button" tabindex="0" aria-label="Open puzzle 1"></div></td>' +
+      '<td><div class="minerval-right-upper-upper"></div><div class="minerval-puzzle-icon minerval-puzzle-3-icon"><input type="text" class="textbox" data-text="3" maxlength="40" placeholder="clue" aria-label="Clue on tile 3"></div></td>' +
+    '</tr>' +
+    '<tr>' +
+      '<td><div class="minerval-left-middle-upper"></div><button type="button" class="minerval-count ' + COUNT_CLASS[2] + '" data-count="2">8</button><div class="minerval-left-middle-lower"></div><button type="button" class="minerval-count ' + COUNT_CLASS[4] + '" data-count="4">8</button></td>' +
+      '<td colspan="2">' + inputs + '</td>' +
+      '<td><div class="minerval-right-middle-upper"></div><button type="button" class="minerval-count ' + COUNT_CLASS[3] + '" data-count="3">8</button><div class="minerval-right-middle-lower"></div><button type="button" class="minerval-count ' + COUNT_CLASS[5] + '" data-count="5">8</button></td>' +
+    '</tr>' +
+    '<tr>' +
+      '<td><div class="minerval-left-lower-upper"><div class="minerval-puzzle-icon minerval-puzzle-4-icon clickable" data-slot="4" role="button" tabindex="0" aria-label="Open puzzle 4"></div></div></td>' +
+      '<td colspan="2"><div id="hidden6"><div class="minerval-middle-lower-lower"><div class="minerval-puzzle-icon minerval-puzzle-6-icon"><input type="text" class="textbox" data-text="6" maxlength="40" placeholder="clue" aria-label="Clue on tile 6"></div></div>' +
+        '<input type="text" class="minerval-input" data-code="6" placeholder="enter code" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" aria-label="Code 6"><button type="button" class="minerval-count ' + COUNT_CLASS[6] + '" data-count="6">8</button></div></td>' +
+      '<td><div class="minerval-right-lower-upper"><div class="minerval-puzzle-icon minerval-puzzle-5-icon clickable" data-slot="5" role="button" tabindex="0" aria-label="Open puzzle 5"></div></div></td>' +
+    '</tr></table></div>';
+  }
+
+  /* ---------- invitation cards (images live in the cards/ folder) ---------- */
+  var CARDS = {"dc24": ["dc24_front.jpg", "dc24_back.png"], "dc25": ["dc25_front.png", "dc25_back.png"], "dc26": ["dc26_front.png", "dc26_back.png"], "dc27": ["dc27_front.png", "dc27_back.png"], "dc28": ["dc28_front.png", "dc28_back.png"], "dc29": ["dc29_front.jpg", "dc29_back.jpg"], "dc30": ["dc30_front.jpg", "dc30_back.jpg"], "dc31": ["dc31_front.jpg", "dc31_back.jpg"], "dc32": ["dc32_front.jpg", "dc32_back.jpg"], "dc33": ["dc33_front.jpg", "dc33_back.jpg"], "dc34": ["dc34_front.jpg", "dc34_back.jpg"], "hippity": ["hippity_front.jpg", "hippity_back.jpg", "hippity_backer.jpg", "hippity_backier.jpg", "hippity_backiest.jpg"]};
+  /* ---------- solved versions of the cards (kept in Firestore, so only people signed in see them) ---------- */
+  var SOLVED = {
+    dc24: [["Back", "dc24_back_solved.png"]],
+    dc25: [["Front", "dc25_front_solved.png"], ["Back", "dc25_solved.png"]],
+    dc26: [["Back", "dc26_solved.png"]],
+    dc27: [["Back", "dc27_solved.png"]],
+    dc28: [["Back", "dc28_solved.png"]],
+    dc29: [["Back", "dc29_solved.png"]],
+    dc30: [["Back", "dc30_solved.png"]],
+    dc31: [["Back", "dc31_solved.png"]],
+    dc32: [["Back", "dc32_solved.png"]],
+    dc33: [["Back", "dc33_solved.png"]],
+    dc34: [["Back", "dc34_solved.png"]]
+  };
+  var solved = {};   /* "solved-dc24-0" -> { data: data URL }, filled by the "notes" listener */
+  function fillSolved(row) {
+    var u = row.getAttribute("data-solved"), any = false;
+    row.textContent = "";
+    row.appendChild(h("span", { text: "Solved:" }));
+    SOLVED[u].forEach(function (p, i) {
+      var k = "solved-" + u + "-" + i, d = solved[k];
+      if (!d) return;
+      any = true;
+      var a = h("a", { class: "sthumb", href: "#", title: "Open the solved " + p[0].toLowerCase() });
+      a.appendChild(h("img", { src: d.data, alt: "Solved " + p[0].toLowerCase() }));
+      a.appendChild(h("span", { text: p[0] }));
+      a.addEventListener("click", function (e) { e.preventDefault(); openViewerKey(k); });
+      row.appendChild(a);
+    });
+    if (isAdmin) {
+      var fi = h("input", { type: "file", accept: "image/*", multiple: "", class: "solfile", "aria-label": "Upload solved images" });
+      var msg = h("span", { class: "msg", role: "status" });
+      fi.addEventListener("change", function () { uploadSolved(Array.prototype.slice.call(fi.files || []), msg); });
+      row.appendChild(h("label", { class: "solhint" }, ["Upload solved images (any year, keep the file names)", fi, msg]));
+    }
+    row.style.display = any || isAdmin ? "" : "none";
+  }
+  function uploadSolved(files, msg) {
+    var keys = {}, done = 0, bad = [];
+    Object.keys(SOLVED).forEach(function (u) { SOLVED[u].forEach(function (p, i) { keys[p[1]] = "solved-" + u + "-" + i; }); });
+    msg.textContent = "Uploading\u2026";
+    files.reduce(function (chain, f) {
+      return chain.then(function () {
+        var k = keys[f.name];
+        if (!k) { bad.push(f.name); return; }
+        return new Promise(function (res, rej) {
+          var r = new FileReader(); r.onload = function () { res(r.result); }; r.onerror = rej; r.readAsDataURL(f);
+        }).then(function (url) { return db.collection("notes").doc(k).set({ data: url }); })
+          .then(function () { done++; }, function () { bad.push(f.name); });
+      });
+    }, Promise.resolve()).then(function () {
+      var t = done + " uploaded." + (bad.length ? " Not uploaded: " + bad.join(", ") : "");
+      Array.prototype.forEach.call(document.querySelectorAll("[data-solved] .msg"), function (m) { m.textContent = t; });
+    });
+  }
+  function solvedRow(u) {
+    var row = h("div", { class: "solvedrow", "data-solved": u });
+    fillSolved(row);
+    return row;
+  }
+
+  function cardEl(u) {
+    var files = CARDS[u];
+    if (!files) return h("div");
+    var det = h("details", { class: "cardbox", open: "" }, [h("summary", { text: "Invitation card" })]);
+    var isH = u === "hippity";
+    var card = h("div", { class: "card3d" + (isH ? " slow" : ""), role: "button", tabindex: "0", "aria-label": "Flip the invitation card" });
+    files.forEach(function (f) { card.appendChild(h("img", { src: "img/cards/" + f, alt: "", draggable: "false" })); });
+    var imgs = card.children;
+    if (isH) {
+      /* same behaviour as the original page: 4 flips, each one reveals the next image; the 5th click opens the challenge */
+      var busy = false, click = 0;
+      card.addEventListener("click", function () {
+        if (busy) return;
+        if (++click >= 5) { window.open(linkOf(u), "_blank", "noopener"); return; }
+        busy = true;
+        card.classList.toggle("flip");
+        imgs[click].style.display = "block";
+        setTimeout(function () { busy = false; imgs[click - 1].style.display = "none"; }, 4000);
+      });
+    } else {
+      card.addEventListener("click", function () { card.classList.toggle("flip"); });
+    }
+    card.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); card.click(); } });
+    det.appendChild(card);
+    if (SOLVED[u]) det.appendChild(solvedRow(u));
+    return det;
+  }
+  function buildBoard(dc) {
+    var view = $("view"); view.textContent = "";
+    solBtns = [];
+    var b = { dc: dc, inputs: {}, counts: {}, icon: {}, texts: {}, verified: {} };
+
+    var title = h("div", { class: "head" }, [h("h2", {}, [titleLink("dc" + dc)]), h("span", { text: year(dc) + " · " + TOTAL["dc" + dc] + " puzzles" })]);
+    b.bar = h("div", { class: "progress" }, [h("div"), h("span")]);
+    var holder = h("div"); holder.innerHTML = boardHTML();
+    /* the ? buttons sit on the top-right corner of each puzzle icon; they are placed from the icon's own box,
+       because the board rewrites the icon contents and sizes the tiles in percentages */
+    var qbs = [];
+    for (var q = 1; q <= 6; q++) {
+      var tile = holder.querySelector(".minerval-puzzle-" + q + "-icon");
+      if (tile) { var qb = solBtn("dc" + dc, q); qb.classList.add("minerval-solbtn"); qbs.push({ tile: tile, btn: qb }); }
+    }
+    boardPlace = function () {
+      qbs.forEach(function (x) {
+        var par = x.tile.offsetParent;
+        if (!par) { x.btn.style.display = "none"; return; }
+        if (x.btn.parentNode !== par) par.appendChild(x.btn);
+        x.btn.style.display = "";
+        x.btn.style.left = (x.tile.offsetLeft + x.tile.offsetWidth - 11) + "px";
+        x.btn.style.top = (x.tile.offsetTop - 11) + "px";
+      });
+    };
+    b.root = holder;
+    view.appendChild(title); view.appendChild(cardEl("dc" + dc)); view.appendChild(b.bar); view.appendChild(holder);
+    boardPlace(); setTimeout(boardPlace, 300); setTimeout(boardPlace, 1200);
+    if (window.ResizeObserver) new ResizeObserver(function () { boardPlace(); }).observe(holder);
+    window.addEventListener("resize", function () { if (boardPlace) boardPlace(); });
+    view.appendChild(h("p", { class: "msg", id: "msg", role: "status" }));
+
+    for (var s = 1; s <= 6; s++) (function (s) {
+      var inp = holder.querySelector('[data-code="' + s + '"]');
+      var cnt = holder.querySelector('[data-count="' + s + '"]');
+      b.inputs[s] = inp; b.counts[s] = cnt;
+      inp.id = "code-" + dc + "-" + s;
+      if (!canWrite) { inp.readOnly = true; cnt.disabled = true; }
+      inp.addEventListener("input", function () {
+        showCount(b, s);
+        var key = "dc" + dc + "-" + s;
+        clearTimeout(timers[key]);
+        timers[key] = setTimeout(function () { delete timers[key]; saveCode(dc, s); }, 500);
+      });
+      inp.addEventListener("blur", function () {
+        var key = "dc" + dc + "-" + s;
+        if (timers[key]) { clearTimeout(timers[key]); delete timers[key]; saveCode(dc, s); }
+      });
+      cnt.addEventListener("click", function () {
+        if (!canWrite) return;
+        var has = b.inputs[s].value.trim();
+        if (!has && !b.verified[s]) { setMsg("Type the code first, then click the counter to verify it.", true); return; }
+        b.verified[s] = !b.verified[s];
+        style(b, s);
+        saveCode(dc, s);
+      });
+    })(s);
+
+    [1, 2, 4, 5].forEach(function (s) {
+      var el = holder.querySelector('[data-slot="' + s + '"]');
+      b.icon[s] = el;
+      var open = function () { openViewer(dc, s); };
+      el.addEventListener("click", open);
+      el.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
+    });
+    [3, 6].forEach(function (s) {
+      var t = holder.querySelector('[data-text="' + s + '"]');
+      b.texts[s] = t; b.icon[s] = t.parentNode;
+      t.id = "text-" + dc + "-" + s;
+      t.readOnly = true;
+      var tm;
+      t.addEventListener("input", function () {
+        clearTimeout(tm);
+        tm = setTimeout(function () { saveIcon("dc" + dc + "-" + s, { text: t.value }); }, 600);
+      });
+    });
+
+    view.appendChild(suggPanel("dc" + dc));
+    return b;
+  }
+
+  function showCount(b, s) {
+    var cnt = b.counts[s];
+    if (b.verified[s] && b.inputs[s].value.trim()) { cnt.innerHTML = "&infin;"; cnt.title = "Verified. Click to unmark."; }
+    else {
+      cnt.textContent = String(Math.max(0, LEN[s] - b.inputs[s].value.length));
+      cnt.title = b.inputs[s].value ? b.inputs[s].value.length + " characters. Click to mark verified." : "Click to mark verified once the code is typed.";
+    }
+  }
+  function style(b, s) {
+    var ok = !!(b.verified[s] && b.inputs[s].value.trim());
+    b.counts[s].classList.toggle("minerval-count-passed", ok);
+    b.inputs[s].classList.toggle("minerval-input-passed", ok);
+    if (b.icon[s]) b.icon[s].classList.toggle("solved", ok);
+    showCount(b, s);
+  }
+
+  var boardPlace = null;
+  function applyBoard() {
+    if (boardPlace) setTimeout(boardPlace, 0);
+    var b = board; if (!b) return;
+    var dc = b.dc, first5 = true;
+    for (var s = 1; s <= 6; s++) {
+      var key = "dc" + dc + "-" + s, r = codes[key] || {}, inp = b.inputs[s];
+      if (document.activeElement !== inp && !timers[key]) inp.value = r.code || "";
+      b.verified[s] = isDone("dc24", s);
+      style(b, s);
+      if (s <= 5 && !b.verified[s]) first5 = false;
+      var ic = icons[key] || {};
+      if (s === 3 || s === 6) {
+        if (document.activeElement !== b.texts[s]) b.texts[s].value = ic.text || (CLUE[key] || {}).text || "";
+        b.icon[s].title = ic.hint || (CLUE[key] || {}).hint || "";
+      } else {
+        var el = b.icon[s];
+        var src = ic.asset ? blobSrc(ic.asset) : ICONS[key];
+        if (src) { el.style.backgroundImage = 'url("' + src + '")'; el.textContent = ""; el.classList.add("has-img"); }
+        else { el.style.backgroundImage = ""; el.textContent = String(s); el.classList.remove("has-img"); }
+      }
+    }
+    var six = b.root.querySelector("#hidden6");
+    six.classList.toggle("pending6", !first5 && !(codes["dc" + dc + "-6"] || {}).code);
+    var v = verifiedCount("dc" + dc);
+    b.bar.firstChild.style.width = Math.round(v / 6 * 100) + "%";
+    b.bar.lastChild.textContent = "Verified " + v + " / 6";
+  }
+
+  /* ---------- Valentine's box (icons fade out when the puzzle is verified) ---------- */
+  var VAL_POS = [[400, 550], [225, 425], [510, 75], [685, 330], [275, 260], [510, 400], [100, 125], [50, 285], [295, 125], [720, 175], [500, 225]];
+  var VAL_HIT = [["c", 520, 680, 110], ["c", 340, 550, 110], ["r", 530, 110, 200, 160], ["c", 810, 455, 90], ["r", 280, 310, 240, 130], ["c", 635, 520, 100], ["r", 120, 165, 200, 150], ["r", 70, 320, 200, 160], ["r", 325, 160, 180, 150], ["r", 735, 200, 220, 170], ["r", 530, 275, 200, 150]];
+  function valBox(g) {
+    var NS = "http://www.w3.org/2000/svg", XL = "http://www.w3.org/1999/xlink";
+    function el(tag, attrs) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); return e; }
+    function pic(src, a) { var i = el("image", a); i.setAttribute("href", src); i.setAttributeNS(XL, "href", src); return i; }
+    var det = h("details", { class: "cardbox", open: "" }, [h("summary", { text: "The box" })]);
+    var svg = el("svg", { viewBox: "0 0 1000 1000", class: "valbox" });
+    svg.appendChild(pic(valSrc("box-empty.png"), { width: "1000", height: "1000" }));
+    g.valIcons = {};
+    VAL_POS.forEach(function (p, i) {
+      var ic = pic(valSrc("puzzle-icon-" + i + ".png"), { x: p[0], y: p[1], width: "240", height: "240" });
+      ic.style.transition = "opacity 0.8s";
+      g.valIcons[i] = ic; svg.appendChild(ic);
+    });
+    VAL_HIT.forEach(function (z, i) {
+      var e = z[0] === "c" ? el("circle", { cx: z[1], cy: z[2], r: z[3] }) : el("rect", { x: z[1], y: z[2], width: z[3], height: z[4] });
+      e.setAttribute("fill", "transparent"); e.setAttribute("tabindex", "0"); e.setAttribute("role", "button"); e.setAttribute("aria-label", "Puzzle " + i);
+      e.style.cursor = "pointer";
+      e.addEventListener("click", function () { openViewerKey("valentine-" + i); });
+      e.addEventListener("keydown", function (ev) { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); openViewerKey("valentine-" + i); } });
+      svg.appendChild(e);
+    });
+    det.appendChild(svg);
+    return det;
+  }
+
+  /* ---------- numbered grid (every edition except DC24, and Hippity) ---------- */
+  /* ---------- replica of each year's real challenge page (ch/<unit>/index.html, shown in an iframe) ---------- */
+  var REPLICA = {}, listMode = {}, replicaWins = {};
+  ["hippity", "dc25", "dc26", "dc27", "dc28", "dc29", "dc30", "dc31", "dc32", "dc33", "dc34"].forEach(function (u) { REPLICA[u] = 1; });
+  function writeCode(u, s, code, verified) {
+    if (!db || !canWrite) return;
+    var key = u + "-" + s, r = codes[key] || {};
+    code = String(code == null ? (r.code || "") : code).trim();
+    var ver = verified == null ? (!!r.verified || isComplete(u, s, code)) : !!verified;
+    if (!code) ver = false;
+    if (code || ver) codes[key] = { unit: u, slot: s, code: code, verified: ver }; else delete codes[key];
+    queue("c" + key, function () {
+      var ref = db.doc("codes/" + key);
+      if (!code && !ver) return ref.delete();
+      return ref.set({ unit: u, slot: s, code: code, verified: ver });
+    });
+    applyGrid();
+  }
+  function syncReplica(u) {
+    var w = replicaWins[u];
+    if (w && w.logSync) { try { w.logSync(); } catch (e) {} }
+  }
+  window.LOGBRIDGE = {
+    canWrite: function () { return !!canWrite && !!db; },
+    tracked: function (u, ec) { return ec >= base(u) && ec < base(u) + (TOTAL[u] || 0); },
+    get: function (u, ec) { var r = codes[u + "-" + ec] || {}; return { code: r.code || "", verified: isDone(u, ec), flag: !!r.verified, complete: !!r.code && isComplete(u, ec, r.code) }; },
+    save: function (u, ec, code) { writeCode(u, ec, code, null); },
+    setVerified: function (u, ec, v) { writeCode(u, ec, null, v); },
+    openSol: function (u, ec) { openSol(u, ec); },
+    ready: function (u, win) { replicaWins[u] = win; syncReplica(u); }
+  };
+  function replicaBox(u) {
+    var box = h("div", { class: "repbox" });
+    var full = h("button", { type: "button", class: "link", text: "Expand" });
+    full.addEventListener("click", function () {
+      var on = box.classList.toggle("repfull"); full.textContent = on ? "Close" : "Expand";
+      document.body.classList.toggle("noscroll", on);
+    });
+    box.appendChild(h("div", { class: "repbar" }, [full]));
+    delete replicaWins[u];
+    box.appendChild(h("iframe", { class: "repframe", src: "ch/" + u + "/index.html", title: nameOf(u) + " challenge", allowfullscreen: "" }));
+    return box;
+  }
+  function buildGrid(u) {
+    var n = TOTAL[u], sp = SPECIAL[u], num = u === "hippity" ? 0 : sp ? -1 : +u.slice(2);
+    var view = $("view"); view.textContent = "";
+    solBtns = [];
+    var g = { u: u, n: n, b: base(u), inputs: {}, counts: {}, verified: {} };
+    var headKids = [h("h2", {}, [titleLink(u)]), h("span", { text: (sp ? (sp.year ? sp.year + " · " : "") : year(num) + " · ") + n + " puzzles" })];
+    if (REPLICA[u]) {
+      var mb = h("button", { type: "button", class: "link", text: listMode[u] ? "Replica view" : "List view" });
+      mb.addEventListener("click", function () { listMode[u] = !listMode[u]; current = null; route(); });
+      headKids.push(mb);
+    }
+    view.appendChild(h("div", { class: "head" }, headKids));
+    g.bar = h("div", { class: "progress" }, [h("div"), h("span")]);
+    view.appendChild(u === "valentine" ? valBox(g) : cardEl(u));
+    view.appendChild(g.bar);
+    if (REPLICA[u] && !listMode[u]) {
+      view.appendChild(replicaBox(u));
+    } else {
+    var wrap = h("div", { class: "slots" });
+    for (var s = g.b; s < g.b + n; s++) (function (s) {
+      var len = LENS[u][s - g.b] || 0;
+      var inp = h("input", { type: "text", class: "minerval-input", id: "code-" + u + "-" + s, placeholder: "enter code", autocomplete: "off", autocapitalize: "off", spellcheck: "false", maxlength: String(len || 60), "aria-label": "Code " + s });
+      var cnt = h("button", { type: "button", class: "minerval-count", text: String(len) });
+      if (!canWrite) { inp.readOnly = true; cnt.disabled = true; }
+      g.inputs[s] = inp; g.counts[s] = cnt;
+      inp.addEventListener("input", function () {
+        gridCount(g, s);
+        var key = u + "-" + s;
+        clearTimeout(timers[key]);
+        timers[key] = setTimeout(function () { delete timers[key]; saveGrid(g, s); }, 500);
+      });
+      inp.addEventListener("blur", function () {
+        var key = u + "-" + s;
+        if (timers[key]) { clearTimeout(timers[key]); delete timers[key]; saveGrid(g, s); }
+      });
+      cnt.addEventListener("click", function () {
+        if (!canWrite) return;
+        if (!inp.value.trim() && !g.verified[s]) { setMsg("Type the code first, then click the counter to verify it.", true); return; }
+        g.verified[s] = !g.verified[s];
+        gridStyle(g, s);
+        saveGrid(g, s);
+      });
+      var ik = u + "-" + s, ico = null;
+      if (ICONS[ik]) { ico = h("img", { class: "sico", src: ICONS[ik], alt: "Puzzle " + s + " icon" }); ico.addEventListener("click", function () { openViewerKey(u + "-" + s); }); }
+      wrap.appendChild(h("div", { class: ico ? "slot hasicon" : "slot" }, [h("span", { class: "idx", text: String(s) }), ico, inp, cnt, solBtn(u, s)]));
+    })(s);
+    view.appendChild(wrap);
+    }
+    view.appendChild(h("p", { class: "msg", id: "msg", role: "status" }));
+    view.appendChild(suggPanel(u));
+    return g;
+  }
+  function saveGrid(g, s) {
+    if (!db || grid !== g) return;
+    var key = g.u + "-" + s, code = g.inputs[s].value.trim(), verified = !!g.verified[s];
+    queue("c" + key, function () {
+      var ref = db.doc("codes/" + key);
+      if (!code && !verified) return ref.delete();
+      return ref.set({ unit: g.u, slot: s, code: code, verified: verified });
+    });
+  }
+  function gridCount(g, s) {
+    var cnt = g.counts[s], typed = g.inputs[s].value.length, tot = LENS[g.u][s - g.b] || 0, len = tot ? Math.max(0, tot - typed) : typed;
+    if (g.verified[s] && g.inputs[s].value.trim()) { cnt.innerHTML = "&infin;"; cnt.title = "Verified. Click to unmark."; }
+    else { cnt.textContent = String(len); cnt.title = typed ? "Click to mark verified." : "Click to mark verified once the code is typed."; }
+  }
+  function gridStyle(g, s) {
+    var ok = !!(g.verified[s] && g.inputs[s].value.trim());
+    g.counts[s].classList.toggle("minerval-count-passed", ok);
+    g.inputs[s].classList.toggle("minerval-input-passed", ok);
+    if (g.valIcons && g.valIcons[s]) g.valIcons[s].style.opacity = ok ? "0.2" : "1";
+    gridCount(g, s);
+  }
+  function applyGrid() {
+    var g = grid; if (!g) return;
+    for (var s = g.b; s < g.b + g.n; s++) {
+      var key = g.u + "-" + s, r = codes[key] || {}, inp = g.inputs[s];
+      g.verified[s] = isDone(g.u, s);
+      if (inp) { if (document.activeElement !== inp && !timers[key]) inp.value = r.code || ""; gridStyle(g, s); }
+    }
+    var v = verifiedCount(g.u);
+    g.bar.firstChild.style.width = Math.round(v / g.n * 100) + "%";
+    g.bar.lastChild.textContent = "Verified " + v + " / " + g.n;
+    syncReplica(g.u);
+  }
+
+  /* ---------- suggestions ---------- */
+  var sugg = {}, me = null, isAdmin = false, suggBox = null, suggUnit = null;
+
+  /* ---------- solutions: a write-up for each puzzle (text in notes/sol-<unit>-<slot>, images in solimg/*) ---------- */
+  var sols = {}, solBtns = [], solEl = null, solCur = null, solImgs = {}, solDraft = {};
+  function solKey(u, s) { return u + "-" + s; }
+  function solHas(key) { var r = sols[key]; return !!(r && (r.text || r.imgs > 0)); }
+  function updateSolBtns() {
+    solBtns.forEach(function (x) {
+      var has = solHas(x.key);
+      x.el.classList.toggle("has", has);
+      x.el.title = has ? "See the solution" : (isAdmin ? "Add the solution" : "No solution yet. Suggest one");
+    });
+  }
+  function solBtn(u, s, label) {
+    var b = h("button", { type: "button", class: "solbtn", "aria-label": "Solution of puzzle " + s, text: label || "?" });
+    b.addEventListener("click", function (e) { e.stopPropagation(); openSol(u, s); });
+    solBtns.push({ key: solKey(u, s), el: b }); updateSolBtns();
+    return b;
+  }
+  function solRow(u, a, z) {
+    var row = h("div", { class: "solrow" }, [h("span", { text: "Solutions:" })]);
+    for (var s = a; s <= z; s++) row.appendChild(solBtn(u, s, "? " + s));
+    return row;
+  }
+  function richText(text) {
+    var box = h("div", { class: "soltext" });
+    text.split("\n").forEach(function (line, i) {
+      if (i) box.appendChild(document.createElement("br"));
+      var re = /https?:\/\/[^\s<>"]+/g, last = 0, m;
+      while ((m = re.exec(line))) {
+        var url = m[0].replace(/[.,;:!?)]+$/, "");
+        if (m.index > last) box.appendChild(document.createTextNode(line.slice(last, m.index)));
+        box.appendChild(h("a", { href: url, target: "_blank", rel: "noopener", text: url }));
+        last = m.index + url.length; re.lastIndex = last;
+      }
+      if (last < line.length) box.appendChild(document.createTextNode(line.slice(last)));
+    });
+    return box;
+  }
+  /* shrink a picture until its data URL fits in a Firestore document */
+  function shrinkImage(file, maxDim, maxChars) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function () {
+        var dims = [maxDim, Math.round(maxDim * 0.75), Math.round(maxDim * 0.55), Math.round(maxDim * 0.4)], i = 0;
+        (function attempt() {
+          if (i >= dims.length) { URL.revokeObjectURL(url); reject(new Error("too big")); return; }
+          var m = dims[i++], k = Math.min(1, m / Math.max(img.width, img.height));
+          var c = document.createElement("canvas");
+          c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+          var q = [0.85, 0.7, 0.55];
+          for (var j = 0; j < q.length; j++) {
+            var d = c.toDataURL("image/webp", q[j]);
+            if (d.indexOf("data:image/webp") !== 0) d = c.toDataURL("image/jpeg", q[j]);
+            if (d.length <= maxChars) { URL.revokeObjectURL(url); resolve(d); return; }
+          }
+          attempt();
+        })();
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error("read")); };
+      img.src = url;
+    });
+  }
+  function writeSol(u, s, text, imgs) {
+    var key = solKey(u, s); text = (text || "").trim(); imgs = imgs || 0;
+    if (text || imgs > 0) sols[key] = { unit: u, slot: s, text: text, imgs: imgs }; else delete sols[key];
+    updateSolBtns(); renderSolModal();
+    return queue("sol" + key, function () {
+      return (text || imgs > 0) ? db.doc("notes/sol-" + key).set({ unit: u, slot: s, text: text, imgs: imgs }) : db.doc("notes/sol-" + key).delete();
+    });
+  }
+  function saveSol(u, s, text) { delete solDraft[solKey(u, s)]; return writeSol(u, s, text, (sols[solKey(u, s)] || {}).imgs || 0); }
+  function addSolImg(u, s, data) {
+    var key = solKey(u, s), id = key + "-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    var rec = { id: id, data: data, t: Date.now() };
+    if (solImgs[key]) solImgs[key].push(rec);
+    queue("img" + id, function () { return db.doc("solimg/" + id).set({ key: key, unit: u, slot: s, data: data, t: rec.t }); });
+    return rec;
+  }
+  function removeSolImg(u, s, id) {
+    var key = solKey(u, s), list = solImgs[key] || [];
+    solImgs[key] = list.filter(function (x) { return x.id !== id; });
+    queue("img" + id, function () { return db.doc("solimg/" + id).delete(); });
+    var r = sols[key] || {};
+    writeSol(u, s, r.text || "", solImgs[key].length);
+  }
+  function loadSolImgs(key) {
+    if (!db) return;
+    if (!((sols[key] || {}).imgs > 0)) { solImgs[key] = solImgs[key] || []; return; }
+    if (solImgs[key] && solImgs[key].length >= sols[key].imgs) return;
+    db.collection("solimg").where("key", "==", key).get().then(function (snap) {
+      var arr = []; snap.docs.forEach(function (d) { var v = d.data(); arr.push({ id: d.id, data: v.data, t: v.t || 0 }); });
+      arr.sort(function (a, b) { return a.t - b.t; }); solImgs[key] = arr;
+      if (solCur && solKey(solCur.u, solCur.s) === key && solEl && !solTyping()) renderSolModal();
+    }, function () {});
+  }
+  function solTyping() { var a = document.activeElement; return !!(a && solEl && solEl.contains(a) && (a.tagName === "TEXTAREA" || a.tagName === "INPUT")); }
+  function closeSol() { if (solEl) solEl.hidden = true; solCur = null; }
+  function openSol(u, s) { solCur = { u: u, s: s }; loadSolImgs(solKey(u, s)); renderSolModal(true); }
+  function renderSolModal(focus) {
+    if (!solCur) return;
+    if (!solEl) {
+      solEl = h("div", { class: "solov", role: "dialog", "aria-modal": "true", "aria-label": "Puzzle solution" });
+      solEl.addEventListener("click", function (e) { if (e.target === solEl) closeSol(); });
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape" && solCur && $("ov").hidden) closeSol(); });
+      document.body.appendChild(solEl);
+    }
+    var u = solCur.u, s = solCur.s, key = solKey(u, s), r = codes[key] || {}, cur = (sols[key] || {}).text || "", imgs = solImgs[key] || [];
+    solEl.textContent = ""; solEl.hidden = false;
+    var box = h("div", { class: "solbox" });
+    var close = h("button", { type: "button", class: "link", text: "Close" });
+    close.addEventListener("click", closeSol);
+    box.appendChild(h("div", { class: "solhead" }, [h("strong", { text: "Puzzle " + s + " \u00B7 " + nameOf(u) }), close]));
+    if (r.code) box.appendChild(h("p", { class: "solans" }, [h("span", { text: "Answer: " }), h("code", { text: r.code })]));
+    if (cur) box.appendChild(richText(cur));
+    var wantImgs = ((sols[key] || {}).imgs || 0);
+    if (imgs.length) {
+      var gal = h("div", { class: "solimgs" });
+      imgs.forEach(function (im) {
+        var fig = h("figure", {});
+        var pic = h("img", { src: im.data, alt: "Solution image", loading: "lazy" });
+        pic.addEventListener("click", function () { FULL["solimg-" + im.id] = im.data; openViewerKey("solimg-" + im.id); });
+        fig.appendChild(pic);
+        if (isAdmin) {
+          var rm = h("button", { type: "button", class: "link danger", text: "Remove" });
+          rm.addEventListener("click", function () { removeSolImg(u, s, im.id); });
+          fig.appendChild(rm);
+        }
+        gal.appendChild(fig);
+      });
+      box.appendChild(gal);
+    } else if (wantImgs > 0) box.appendChild(h("p", { class: "empty", text: "Loading images\u2026" }));
+    if (!cur && !imgs.length && !wantImgs) box.appendChild(h("p", { class: "empty", text: "No solution documented yet." }));
+    var note = h("p", { class: "msg", role: "status" });
+    function say(t, err) { note.textContent = t; note.className = "msg" + (err ? " err" : ""); }
+    function picker(max, maxDim, maxChars, onData) {
+      var fi = h("input", { type: "file", accept: "image/*", multiple: "", class: "solfile", "aria-label": "Add images" });
+      fi.addEventListener("change", function () {
+        var files = Array.prototype.slice.call(fi.files || [], 0, max); fi.value = "";
+        if (!files.length) return;
+        say("Preparing the image" + (files.length > 1 ? "s" : "") + "\u2026");
+        files.reduce(function (p, f) {
+          return p.then(function () { return shrinkImage(f, maxDim, maxChars).then(onData, function () { say("An image could not be used (too big or unreadable).", true); }); });
+        }, Promise.resolve()).then(function () { if (note.textContent.indexOf("Preparing") === 0) say(""); });
+      });
+      return fi;
+    }
+    if (isAdmin) {
+      box.appendChild(h("label", { class: "lbl", text: cur || imgs.length ? "Edit the solution" : "Write the solution" }));
+      var ta = h("textarea", { class: "field", rows: "8", maxlength: "6000", placeholder: "How this puzzle is solved...", "aria-label": "Solution text" });
+      ta.value = solDraft[key] !== undefined ? solDraft[key] : cur;
+      ta.addEventListener("input", function () { solDraft[key] = ta.value; });
+      var save = h("button", { type: "button", class: "btn", text: "Save" });
+      save.addEventListener("click", function () { saveSol(u, s, ta.value); });
+      var row = h("div", { class: "solact" }, [save]);
+      if (cur) {
+        var del = h("button", { type: "button", class: "link danger", text: "Delete text" });
+        del.addEventListener("click", function () { saveSol(u, s, ""); });
+        row.appendChild(del);
+      }
+      box.appendChild(ta); box.appendChild(row);
+      box.appendChild(h("label", { class: "lbl", text: "Add images" }));
+      box.appendChild(picker(10, 1600, 800000, function (data) {
+        addSolImg(u, s, data);
+        var list = solImgs[key] || [];
+        writeSol(u, s, (sols[key] || {}).text || "", list.length || ((sols[key] || {}).imgs || 0) + 1);
+      }));
+    } else {
+      var hasCode = !!r.code, pend = [];
+      box.appendChild(h("label", { class: "lbl", text: "Suggest a solution (an editor approves it)" }));
+      box.appendChild(h("p", { class: "solhint", text: hasCode ? "This puzzle already has its answer, so only the solution is needed." : "This puzzle has no answer yet. You can send the answer, the solution, or both." }));
+      var cd = hasCode ? null : h("input", { type: "text", class: "field", maxlength: "120", placeholder: "answer (optional)", autocomplete: "off", spellcheck: "false", "aria-label": "Suggested answer" });
+      var tb = h("textarea", { class: "field", rows: "6", maxlength: "4000", placeholder: "How it is solved...", "aria-label": "Suggested solution" });
+      var thumbs = h("div", { class: "solimgs small" });
+      function drawThumbs() {
+        thumbs.textContent = "";
+        pend.forEach(function (d, i) {
+          var fig = h("figure", {}, [h("img", { src: d, alt: "Attached image" })]);
+          var rm = h("button", { type: "button", class: "link danger", text: "Remove" });
+          rm.addEventListener("click", function () { pend.splice(i, 1); drawThumbs(); });
+          fig.appendChild(rm); thumbs.appendChild(fig);
+        });
+      }
+      var pk = picker(2, 1200, 220000, function (data) { if (pend.length < 2) pend.push(data); drawThumbs(); });
+      var send = h("button", { type: "button", class: "btn", text: "Send" });
+      send.addEventListener("click", function () {
+        var c = cd ? cd.value.trim() : "", x = tb.value.trim();
+        if (!c && !x && !pend.length) { say(hasCode ? "Write the solution first." : "Write the answer or the solution first.", true); return; }
+        if (!me || !db) { say("Could not send the suggestion.", true); return; }
+        var item = { u: u, s: s, t: Date.now() };
+        if (c) item.c = c;
+        if (x) item.x = x;
+        if (pend.length) item.im = pend.slice();
+        var items = suggItems(me).concat([item]).slice(-50);
+        if (JSON.stringify(items).length > 900000) { say("Too much image data is waiting for approval. Send it without images or try again later.", true); return; }
+        sugg[me] = { items: items }; renderSugg(); saveSugg(me, items);
+        if (cd) cd.value = ""; tb.value = ""; pend.length = 0; drawThumbs();
+        say("Suggestion sent.");
+      });
+      if (cd) box.appendChild(cd);
+      box.appendChild(tb);
+      box.appendChild(h("label", { class: "lbl", text: "Attach images (up to 2)" }));
+      box.appendChild(pk); box.appendChild(thumbs);
+      box.appendChild(h("div", { class: "solact" }, [send]));
+    }
+    box.appendChild(note);
+    solEl.appendChild(box);
+    if (focus) close.focus();
+  }
+  function suggItems(o) { return ((sugg[o] || {}).items) || []; }
+  function saveSugg(owner, items) { return queue("s" + owner, function () { return db.doc("suggestions/" + owner).set({ items: items }); }); }
+  function dropSugg(owner, it) {
+    var items = suggItems(owner).filter(function (x) { return x.t !== it.t || x.c !== it.c; });
+    sugg[owner] = { items: items }; renderSugg(); saveSugg(owner, items);
+  }
+  function acceptSugg(owner, it) {
+    var key = it.u + "-" + it.s, hasCode = !!(codes[key] && codes[key].code), extra = !!(it.x || (it.im && it.im.length));
+    if (it.c && hasCode && !extra) { setMsg("That slot already has a code.", true); return; }
+    if (it.c && !hasCode) {
+      var doc = it.u === "dc24" ? { dc: 24, slot: it.s } : { unit: it.u, slot: it.s };
+      doc.code = it.c; doc.verified = true;
+      queue("c" + key, function () { return db.doc("codes/" + key).set(doc); });
+    }
+    if (extra) {
+      var r = sols[key] || {}, n = r.imgs || 0, cur = r.text || "";
+      (it.im || []).forEach(function (d) { addSolImg(it.u, it.s, d); n++; });
+      var text = it.x ? (cur ? cur + "\n\n\u2014\n\n" + it.x : it.x) : cur;
+      writeSol(it.u, it.s, text, n);
+    }
+    dropSugg(owner, it);
+  }
+  function renderPending() {
+    var el = $("pending"); if (!el) return;
+    el.textContent = "";
+    var per = {}, total = 0;
+    if (isAdmin) Object.keys(sugg).forEach(function (o) { suggItems(o).forEach(function (it) { per[it.u] = (per[it.u] || 0) + 1; total++; }); });
+    if (!total) { el.hidden = true; return; }
+    el.hidden = false;
+    el.appendChild(h("span", { text: total + (total === 1 ? " new suggestion:" : " new suggestions:") }));
+    ids().forEach(function (u) {
+      if (!per[u]) return;
+      var b = h("button", { class: "pbtn", type: "button", text: (SPECIAL[u] ? SPECIAL[u].short : "DC " + u.slice(2)) + " (" + per[u] + ")" });
+      b.addEventListener("click", function () { location.hash = u; });
+      el.appendChild(b);
+    });
+  }
+  function renderSugg() {
+    renderPending();
+    if (!suggBox) return;
+    suggBox.textContent = ""; var any = false;
+    Object.keys(sugg).forEach(function (owner) {
+      suggItems(owner).forEach(function (it) {
+        if (it.u !== suggUnit) return; any = true;
+        var li = h("li", {}, [h("code", { text: "#" + it.s + (it.c ? "  " + it.c : "") })]);
+        if (it.x) li.appendChild(h("div", { class: "sugx", title: it.x, text: "Solution: " + (it.x.length > 220 ? it.x.slice(0, 220) + "\u2026" : it.x) }));
+        if (it.im && it.im.length) li.appendChild(h("div", { class: "sugx" }, it.im.map(function (d) { return h("img", { class: "sugimg", src: d, alt: "Attached image" }); })));
+        if (isAdmin) {
+          var a = h("button", { class: "btn", type: "button", text: "Accept" });
+          a.addEventListener("click", function () { acceptSugg(owner, it); });
+          var r = h("button", { class: "link danger", type: "button", text: "Reject" });
+          r.addEventListener("click", function () { dropSugg(owner, it); });
+          li.appendChild(a); li.appendChild(r);
+        }
+        suggBox.appendChild(li);
+      });
+    });
+    if (!any) suggBox.appendChild(h("li", { class: "empty", text: "No pending suggestions." }));
+  }
+  function suggPanel(u) {
+    suggUnit = u;
+    var b0 = base(u), b1 = b0 + TOTAL[u] - 1, wrap = h("div", {});
+    wrap.appendChild(h("label", { class: "lbl", text: "Suggest a code (an editor approves it)" }));
+    var row = h("div", { class: "add" });
+    var sl = h("input", { type: "number", class: "field", min: String(b0), max: String(b1), placeholder: "#", "aria-label": "Puzzle number", style: "max-width:76px;flex:none" });
+    var cd = h("input", { type: "text", class: "field", maxlength: "120", placeholder: "code", autocomplete: "off", spellcheck: "false", "aria-label": "Suggested code" });
+    var bt = h("button", { class: "btn", type: "button", text: "Send" });
+    bt.addEventListener("click", function () {
+      var s = parseInt(sl.value, 10), c = cd.value.trim();
+      if (isNaN(s) || s < b0 || s > b1 || !c) { setMsg("Enter a puzzle number " + b0 + " to " + b1 + " and a code.", true); return; }
+      if (!me || !db) { setMsg("Sign in to send suggestions.", true); return; }
+      var items = suggItems(me).concat([{ u: u, s: s, c: c, t: Date.now() }]).slice(-50);
+      sugg[me] = { items: items }; renderSugg(); cd.value = ""; setMsg("Suggestion sent.", false);
+      saveSugg(me, items);
+    });
+    row.appendChild(sl); row.appendChild(cd); row.appendChild(bt); wrap.appendChild(row);
+    suggBox = h("ul", { class: "list" }); wrap.appendChild(suggBox); renderSugg();
+    return wrap;
+  }
+
+  /* ---------- routing ---------- */
+  function route() {
+    var id = (location.hash || "").slice(1);
+    if (ids().indexOf(id) === -1) id = "dc" + FIRST;
+    if (id === current) return;
+    current = id;
+    if (id === "dc24") { board = buildBoard(24); grid = null; }
+    else { board = null; grid = buildGrid(id); }
+    renderYears();
+    if (board) applyBoard(); else applyGrid();
+  }
+  function refresh() {
+    if (failed && !db) { $("view").textContent = ""; $("view").appendChild(h("p", { class: "empty", text: "Could not load the shared data. Check your connection and reopen the page." })); return; }
+    if (!(loaded.codes && loaded.icons) && !failed) return;
+    renderYears();
+    if (board) applyBoard(); else applyGrid();
+  }
+  /* ---------- team password (admin only) ---------- */
+  function genPassword(len, lowerOnly) {
+    var chars = lowerOnly ? "abcdefghijkmnopqrstuvwxyz" : "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
+    var max = 256 - (256 % chars.length);
+    for (;;) {
+      var out = "", buf = new Uint8Array(len * 4);
+      crypto.getRandomValues(buf);
+      for (var i = 0; i < buf.length && out.length < len; i++) if (buf[i] < max) out += chars[buf[i] % chars.length];
+      if (out.length < len) continue;
+      if (lowerOnly || (/[A-Z]/.test(out) && /[a-z]/.test(out) && /\d/.test(out))) return out;
+    }
+  }
+  var pwEl = null;
+  function closePw() { if (pwEl) { pwEl.hidden = true; pwEl.textContent = ""; } }
+  function openPw() {
+    if (!window.LOGADMIN || !isAdmin) return;
+    if (!pwEl) {
+      pwEl = h("div", { class: "solov", role: "dialog", "aria-modal": "true", "aria-label": "Team password", hidden: "" });
+      pwEl.addEventListener("click", function (e) { if (e.target === pwEl) closePw(); });
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape" && pwEl && !pwEl.hidden) closePw(); });
+      document.body.appendChild(pwEl);
+    }
+    pwEl.textContent = ""; pwEl.hidden = false;
+    var close = h("button", { type: "button", class: "link", text: "Close" }); close.addEventListener("click", closePw);
+    var out = h("input", { type: "text", class: "field pwout", readonly: "", placeholder: "press Generate", "aria-label": "New password", autocomplete: "off", spellcheck: "false" });
+    var len = h("input", { type: "number", class: "field", min: "12", max: "64", value: "24", "aria-label": "Length", style: "max-width:80px" });
+    var low = h("input", { type: "checkbox", id: "pwlow" });
+    var gen = h("button", { type: "button", class: "btn", text: "Generate" });
+    var copy = h("button", { type: "button", class: "btn", text: "Copy" });
+    var cur = h("input", { type: "password", class: "field", placeholder: "current team password", autocomplete: "off", "aria-label": "Current team password" });
+    var setb = h("button", { type: "button", class: "btn", text: "Set as team password" });
+    var note = h("p", { class: "msg", role: "status" });
+    function say(t, err) { note.textContent = t; note.className = "msg" + (err ? " err" : ""); }
+    function make() { var n = Math.max(12, Math.min(64, parseInt(len.value, 10) || 24)); out.value = genPassword(n, low.checked); say(""); }
+    gen.addEventListener("click", make);
+    copy.addEventListener("click", function () {
+      if (!out.value) { say("Generate a password first.", true); return; }
+      copyText(out.value).then(function () { say("Copied."); }, function () { say("Could not copy. Select it and copy by hand.", true); });
+    });
+    setb.addEventListener("click", function () {
+      if (!out.value) { say("Generate a password first.", true); return; }
+      if (!cur.value) { say("Type the current team password.", true); return; }
+      setb.disabled = true; say("Changing\u2026");
+      window.LOGADMIN.changeTeamPassword(cur.value, out.value).then(function () {
+        cur.value = ""; say("Done. The new password works now. Copy it and share it privately; people already inside will be asked for it again within about an hour.");
+      }, function (e) {
+        var c = (e && e.code) || "";
+        say(/invalid-credential|wrong-password|invalid-login/.test(c) ? "The current password is not correct." :
+            /too-many-requests/.test(c) ? "Too many attempts. Wait a moment and try again." :
+            /weak-password/.test(c) ? "Firebase rejected it as too weak. Try a longer one." :
+            /network/.test(c) ? "No connection. Try again." : ((e && e.message) || "Could not change the password."), true);
+      }).then(function () { setb.disabled = false; });
+    });
+    var box = h("div", { class: "solbox" }, [
+      h("div", { class: "solhead" }, [h("strong", { text: "Team password" }), close]),
+      h("p", { class: "solhint", text: "Generate a strong password, then set it as the password the team types to enter. You need the current one to confirm." }),
+      h("div", { class: "add" }, [out, gen, copy]),
+      h("div", { class: "add" }, [h("label", { class: "solhint", for: "pwlow" }, [low, " lowercase only"]), h("span", { class: "solhint", text: "length" }), len]),
+      h("label", { class: "lbl", text: "Current team password" }), cur,
+      h("div", { class: "solact", style: "margin-top:8px" }, [setb]), note
+    ]);
+    pwEl.appendChild(box); make();
+  }
+  $("pwBtn").addEventListener("click", openPw);
+  /* ---------- export codes ---------- */
+  function exportAll() {
+    var blocks = [];
+    ids().forEach(function (u) {
+      var lines = ["# " + shortOf(u)];
+      for (var s = base(u); s < base(u) + TOTAL[u]; s++) {
+        var r = codes[u + "-" + s];
+        if (r && r.code) lines.push(r.code);
+      }
+      if (lines.length > 1) blocks.push(lines.join("\n"));
+    });
+    return blocks.join("\n\n");
+  }
+  function copyText(t) {
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t);
+    return new Promise(function (res, rej) {
+      var ta = h("textarea", { style: "position:fixed;opacity:0" }); ta.value = t; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy") ? res() : rej(); } catch (e) { rej(e); } document.body.removeChild(ta);
+    });
+  }
+  $("copyBtn").addEventListener("click", function () {
+    var btn = this, t = exportAll(), long = t.length > 1990;
+    copyText(t).then(function () { btn.textContent = long ? "Copied (over 2000 characters)" : "Copied!"; }, function () { btn.textContent = "Could not copy"; });
+    setTimeout(function () { btn.textContent = "Export codes"; }, 2200);
+  });
+  window.addEventListener("hashchange", function () { route(); if (loaded.codes) refresh(); });
+
+  /* ---------- boot ---------- */
+  (async function () {
+    var user = null;
+    try { user = await window.claude.use("user"); } catch (e) {}
+    if (user) { try { if ((await user.can("data.write")) === false) canWrite = false; } catch (e) {} try { me = await user.id(); } catch (e) {} try { isAdmin = !!(await user.canEdit()); } catch (e) {} }
+    if (isAdmin && window.LOGADMIN) $("pwBtn").hidden = false;
+    try { assets = await window.claude.use("assets"); } catch (e) { assets = null; }
+    try { db = await window.claude.use("db"); } catch (e) { db = null; }
+    if (!db) { failed = true; refresh(); return; }
+    route();
+
+    var timer = setTimeout(function () { if (!(loaded.codes && loaded.icons)) { failed = true; setMsg("Some data is slow to load. What you see may be out of date.", true); renderYears(); } }, 10000);
+    var err = function () { clearTimeout(timer); failed = true; setMsg("Could not read the shared data.", true); };
+    function sub(name, coll, apply) {
+      db.collection(coll).onSnapshot(function (snap) {
+        if (snap.metadata && snap.metadata.fromCache && snap.empty && !loaded[name]) return;
+        loaded[name] = true; failed = false;
+        apply(snap); refresh();
+      }, err);
+    }
+    db.collection("suggestions").onSnapshot(function (snap) { sugg = {}; snap.docs.forEach(function (d) { sugg[d.id] = d.data(); }); renderSugg(); }, function () {});
+    db.collection("notes").onSnapshot(function (snap) {
+      sols = {}; snap.docs.forEach(function (d) { if (d.id.indexOf("sol-") === 0) sols[d.id.slice(4)] = d.data(); });
+      solved = {}; snap.docs.forEach(function (d) { if (d.id.indexOf("solved-") === 0) { solved[d.id] = d.data(); FULL[d.id] = d.data().data; } });
+      Array.prototype.forEach.call(document.querySelectorAll("[data-solved]"), fillSolved);
+      updateSolBtns(); if (solCur && solEl && !solTyping()) renderSolModal();
+    }, function () {});
+    sub("codes", "codes", function (snap) { codes = {}; snap.docs.forEach(function (d) { codes[d.id] = d.data(); }); });
+    sub("icons", "icons", function (snap) { icons = {}; snap.docs.forEach(function (d) { icons[d.id] = d.data(); }); });
+  })();
+})();
+</script>
+
+</body></html>
