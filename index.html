@@ -401,13 +401,24 @@
     dc33: [["Back", "dc33_solved.png"]],
     dc34: [["Back", "dc34_solved.png"]]
   };
-  var solved = {};   /* "solved-dc24-0" -> { data: data URL }, filled by the "notes" listener */
+  var solved = {};   /* "solved-dc24-0" -> { data: data URL }, filled on demand, one year at a time */
+  function loadSolved(k) {
+    if (!db || k in solved) return;
+    solved[k] = null;
+    db.doc("notes/" + k).get().then(function (snap) {
+      if (!snap.exists) return;
+      solved[k] = snap.data(); FULL[k] = solved[k].data;
+      Array.prototype.forEach.call(document.querySelectorAll("[data-solved]"), fillSolved);
+    }, function () { delete solved[k]; });
+  }
   function fillSolved(row) {
     var u = row.getAttribute("data-solved"), any = false;
     row.textContent = "";
     row.appendChild(h("span", { text: "Solved:" }));
     SOLVED[u].forEach(function (p, i) {
-      var k = "solved-" + u + "-" + i, d = solved[k];
+      var k = "solved-" + u + "-" + i;
+      loadSolved(k);
+      var d = solved[k];
       if (!d) return;
       any = true;
       var a = h("a", { class: "sthumb", href: "#", title: "Open the solved " + p[0].toLowerCase() });
@@ -1154,10 +1165,10 @@
       }, err);
     }
     db.collection("suggestions").onSnapshot(function (snap) { sugg = {}; snap.docs.forEach(function (d) { sugg[d.id] = d.data(); }); renderSugg(); }, function () {});
-    db.collection("notes").onSnapshot(function (snap) {
+    /* only the write-ups (ids "sol-..."): the solved images live in the same collection and are big */
+    var noteId = firebase.firestore.FieldPath.documentId();
+    db.collection("notes").where(noteId, ">=", "sol-").where(noteId, "<", "sol.").onSnapshot(function (snap) {
       sols = {}; snap.docs.forEach(function (d) { if (d.id.indexOf("sol-") === 0) sols[d.id.slice(4)] = d.data(); });
-      solved = {}; snap.docs.forEach(function (d) { if (d.id.indexOf("solved-") === 0) { solved[d.id] = d.data(); FULL[d.id] = d.data().data; } });
-      Array.prototype.forEach.call(document.querySelectorAll("[data-solved]"), fillSolved);
       updateSolBtns(); if (solCur && solEl && !solTyping()) renderSolModal();
     }, function () {});
     sub("codes", "codes", function (snap) { codes = {}; snap.docs.forEach(function (d) { codes[d.id] = d.data(); }); });
