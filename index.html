@@ -127,6 +127,14 @@
   .slot .idx { text-align: right; color: var(--gold); font-variant-numeric: tabular-nums; }
   .slot .minerval-input { margin: 0; font-size: 17px; }
   .slot .minerval-count { position: static; }
+  /* solved rows are hidden, except the one being typed in */
+  .slots.missing-only .slot.done:not(:focus-within) { display: none; }
+  #missingBox.wait .mgroup { display: none; }
+  #missingBox.wait::after { content: "Loading\2026"; }
+  .mgroup { margin-bottom: 18px; }
+  .mgroup h3 { margin: 0 0 8px; font-weight: 400; font-size: 0.95rem; }
+  .mgroup:not(:has(.slot:not(.done), .slot:focus-within)) { display: none; }
+  #missingBox:not(.wait):not(:has(.slot:not(.done)))::after { content: "Nothing missing. Everything is solved."; }
   .legend { text-align: center; font-size: 0.82rem; opacity: 0.85; margin: 34px 0 0; }
   .msg { min-height: 1.3em; text-align: center; font-size: 0.85rem; margin: 6px 0 0; }
   .msg.err { color: var(--bad); }
@@ -220,7 +228,7 @@
   <header>
     <h1>Raitlin's Challenge</h1>
     <p class="sub">Team log · DEF CON 24 to 34</p>
-    <div class="tools"><button type="button" class="pbtn" id="copyBtn">Export codes</button>
+    <div class="tools"><button type="button" class="pbtn" id="backupBtn" hidden>Backup (.txt)</button>
       <button type="button" class="pbtn" id="pwBtn" hidden>Team password</button></div>
     <div class="tools pending" id="pending" hidden></div>
   </header>
@@ -254,7 +262,7 @@
   function blobSrc(x) { return /^data:/.test(x) ? x : "/_blob/" + x; }
   var db = null, assets = null, canWrite = true;
   var codes = {}, icons = {}, hip = [];
-  var loaded = { codes: false, icons: false };
+  var loaded = { codes: false, icons: false, notes: false };
   var failed = false, current = null, board = null, grid = null;
   var chain = {}, timers = {}, delArmed = null, delTimer = null;
 
@@ -312,6 +320,10 @@
       b.addEventListener("click", function () { location.hash = id; });
       box.appendChild(b);
     });
+    var left = ids().reduce(function (n, id) { return n + TOTAL[id] - verifiedCount(id); }, 0);
+    var m = h("button", { class: "yr", type: "button", role: "tab", "aria-selected": String(current === "missing"), title: "Every unsolved puzzle" }, ["Missing", h("small", { text: left + " left" })]);
+    m.addEventListener("click", function () { location.hash = "missing"; });
+    box.appendChild(m);
   }
 
   /* ---------- saving ---------- */
@@ -619,7 +631,12 @@
   /* ---------- numbered grid (every edition except DC24, and Hippity) ---------- */
   /* ---------- replica of each year's real challenge page (ch/<unit>/index.html, shown in an iframe) ---------- */
   var REPLICA = {}, listMode = {}, replicaWins = {};
-  ["hippity", "dc25", "dc26", "dc27", "dc28", "dc29", "dc30", "dc31", "dc32", "dc33", "dc34"].forEach(function (u) { REPLICA[u] = 1; listMode[u] = true; /* list view by default */ });
+  ["hippity", "dc25", "dc26", "dc27", "dc28", "dc29", "dc30", "dc31", "dc32", "dc33", "dc34"].forEach(function (u) { REPLICA[u] = 1; });
+  /* each person's choices are remembered in their browser; list view is the default */
+  function pref(k) { try { return localStorage.getItem("answerlog-" + k); } catch (e) { return null; } }
+  function setPref(k, v) { try { localStorage.setItem("answerlog-" + k, v); } catch (e) {} }
+  var listView = pref("view") !== "replica";
+  Object.keys(REPLICA).forEach(function (u) { listMode[u] = listView; });
   function writeCode(u, s, code, verified) {
     if (!db || !canWrite) return;
     var key = u + "-" + s, r = codes[key] || {};
@@ -659,27 +676,8 @@
     box.appendChild(h("iframe", { class: "repframe", src: "ch/" + u + "/index.html", title: nameOf(u) + " challenge", allowfullscreen: "" }));
     return box;
   }
-  function buildGrid(u) {
-    var n = TOTAL[u], sp = SPECIAL[u], num = u === "hippity" ? 0 : sp ? -1 : +u.slice(2);
-    var view = $("view"); view.textContent = "";
-    solBtns = [];
-    var g = { u: u, n: n, b: base(u), inputs: {}, counts: {}, verified: {} };
-    var headKids = [h("h2", {}, [titleLink(u)]), h("span", { text: (sp ? (sp.year ? sp.year + " · " : "") : year(num) + " · ") + n + " puzzles" })];
-    if (REPLICA[u]) {
-      var mb = h("button", { type: "button", class: "link", text: listMode[u] ? "Replica view" : "List view" });
-      mb.addEventListener("click", function () { listMode[u] = !listMode[u]; current = null; route(); });
-      headKids.push(mb);
-    }
-    view.appendChild(h("div", { class: "head" }, headKids));
-    g.bar = h("div", { class: "progress" }, [h("div"), h("span")]);
-    view.appendChild(u === "valentine" ? valBox(g) : cardEl(u));
-    view.appendChild(g.bar);
-    if (REPLICA[u] && !listMode[u]) {
-      view.appendChild(replicaBox(u));
-    } else {
-    var wrap = h("div", { class: "slots" });
-    for (var s = g.b; s < g.b + n; s++) (function (s) {
-      var len = LENS[u][s - g.b] || 0;
+  function slotRow(g, s) {
+      var u = g.u, len = lenOf(u, s);
       var inp = h("input", { type: "text", class: "minerval-input", id: "code-" + u + "-" + s, placeholder: "enter code", autocomplete: "off", autocapitalize: "off", spellcheck: "false", maxlength: String(len || 60), "aria-label": "Code " + s });
       var cnt = h("button", { type: "button", class: "minerval-count", text: String(len) });
       if (!canWrite) { inp.readOnly = true; cnt.disabled = true; }
@@ -703,8 +701,32 @@
       });
       var ik = u + "-" + s, ico = null;
       if (ICONS[ik]) { ico = h("img", { class: "sico", src: ICONS[ik], alt: "Puzzle " + s + " icon" }); ico.addEventListener("click", function () { openViewerKey(u + "-" + s); }); }
-      wrap.appendChild(h("div", { class: ico ? "slot hasicon" : "slot" }, [h("span", { class: "idx", text: String(s) }), ico, inp, cnt, solBtn(u, s)]));
-    })(s);
+      return h("div", { class: ico ? "slot hasicon" : "slot" }, [h("span", { class: "idx", text: String(s) }), ico, inp, cnt, solBtn(u, s)]);
+  }
+  function buildGrid(u) {
+    var n = TOTAL[u], sp = SPECIAL[u], num = u === "hippity" ? 0 : sp ? -1 : +u.slice(2);
+    var view = $("view"); view.textContent = "";
+    solBtns = [];
+    var g = { u: u, n: n, b: base(u), inputs: {}, counts: {}, verified: {} };
+    var headKids = [h("h2", {}, [titleLink(u)]), h("span", { text: (sp ? (sp.year ? sp.year + " · " : "") : year(num) + " · ") + n + " puzzles" })];
+    if (REPLICA[u]) {
+      var mb = h("button", { type: "button", class: "link", text: listMode[u] ? "Replica view" : "List view" });
+      mb.addEventListener("click", function () {
+        listView = !listView; setPref("view", listView ? "list" : "replica");
+        Object.keys(REPLICA).forEach(function (k) { listMode[k] = listView; });
+        current = null; route();
+      });
+      headKids.push(mb);
+    }
+    view.appendChild(h("div", { class: "head" }, headKids));
+    g.bar = h("div", { class: "progress" }, [h("div"), h("span")]);
+    view.appendChild(u === "valentine" ? valBox(g) : cardEl(u));
+    view.appendChild(g.bar);
+    if (REPLICA[u] && !listMode[u]) {
+      view.appendChild(replicaBox(u));
+    } else {
+    var wrap = h("div", { class: "slots" });
+    for (var s = g.b; s < g.b + n; s++) wrap.appendChild(slotRow(g, s));
     view.appendChild(wrap);
     }
     view.appendChild(h("p", { class: "msg", id: "msg", role: "status" }));
@@ -712,16 +734,16 @@
     return g;
   }
   function saveGrid(g, s) {
-    if (!db || grid !== g) return;
+    if (!db || (grid !== g && !(missing && missing.indexOf(g) !== -1))) return;
     var key = g.u + "-" + s, code = g.inputs[s].value.trim(), verified = !!g.verified[s];
     queue("c" + key, function () {
       var ref = db.doc("codes/" + key);
       if (!code && !verified) return ref.delete();
-      return ref.set({ unit: g.u, slot: s, code: code, verified: verified });
+      return ref.set(g.u === "dc24" ? { dc: 24, slot: s, code: code, verified: verified } : { unit: g.u, slot: s, code: code, verified: verified });
     });
   }
   function gridCount(g, s) {
-    var cnt = g.counts[s], typed = g.inputs[s].value.length, tot = LENS[g.u][s - g.b] || 0, len = tot ? Math.max(0, tot - typed) : typed;
+    var cnt = g.counts[s], typed = g.inputs[s].value.length, tot = lenOf(g.u, s), len = tot ? Math.max(0, tot - typed) : typed;
     if (g.verified[s] && g.inputs[s].value.trim()) { cnt.innerHTML = "&infin;"; cnt.title = "Verified. Click to unmark."; }
     else { cnt.textContent = String(len); cnt.title = typed ? "Click to mark verified." : "Click to mark verified once the code is typed."; }
   }
@@ -729,20 +751,46 @@
     var ok = !!(g.verified[s] && g.inputs[s].value.trim());
     g.counts[s].classList.toggle("minerval-count-passed", ok);
     g.inputs[s].classList.toggle("minerval-input-passed", ok);
+    var row = g.inputs[s].closest(".slot");
+    if (row) row.classList.toggle("done", ok);
     if (g.valIcons && g.valIcons[s]) g.valIcons[s].style.opacity = ok ? "0.2" : "1";
     gridCount(g, s);
   }
-  function applyGrid() {
-    var g = grid; if (!g) return;
+  function applyList(g) {
     for (var s = g.b; s < g.b + g.n; s++) {
       var key = g.u + "-" + s, r = codes[key] || {}, inp = g.inputs[s];
       g.verified[s] = isDone(g.u, s);
       if (inp) { if (document.activeElement !== inp && !timers[key]) inp.value = r.code || ""; gridStyle(g, s); }
     }
+  }
+  function applyGrid() {
+    if (missing) { missing.forEach(applyList); $("missingBox").classList.toggle("wait", !loaded.codes); return; }
+    var g = grid; if (!g) return;
+    applyList(g);
     var v = verifiedCount(g.u);
     g.bar.firstChild.style.width = Math.round(v / g.n * 100) + "%";
     g.bar.lastChild.textContent = "Verified " + v + " / " + g.n;
     syncReplica(g.u);
+  }
+
+  /* ---------- Missing tab: every unsolved puzzle, grouped by edition ---------- */
+  var missing = null;
+  function buildMissing() {
+    var view = $("view"); view.textContent = "";
+    solBtns = []; suggBox = null; suggUnit = null;
+    view.appendChild(h("div", { class: "head" }, [h("h2", { text: "Missing" })]));
+    var box = h("div", { id: "missingBox", class: "wait" });
+    missing = ids().map(function (u) {
+      var g = { u: u, n: TOTAL[u], b: base(u), inputs: {}, counts: {}, verified: {} };
+      var wrap = h("div", { class: "slots missing-only" });
+      for (var s = g.b; s < g.b + g.n; s++) wrap.appendChild(slotRow(g, s));
+      var go = h("button", { type: "button", class: "link", text: nameOf(u) });
+      go.addEventListener("click", function () { location.hash = u; });
+      box.appendChild(h("section", { class: "mgroup" }, [h("h3", {}, [go]), wrap]));
+      return g;
+    });
+    view.appendChild(box);
+    view.appendChild(h("p", { class: "msg", id: "msg", role: "status" }));
   }
 
   /* ---------- suggestions ---------- */
@@ -1039,10 +1087,12 @@
   /* ---------- routing ---------- */
   function route() {
     var id = (location.hash || "").slice(1);
-    if (ids().indexOf(id) === -1) id = "dc" + FIRST;
+    if (id !== "missing" && ids().indexOf(id) === -1) id = "dc" + FIRST;
     if (id === current) return;
     current = id;
-    if (id === "dc24") { board = buildBoard(24); grid = null; }
+    missing = null;
+    if (id === "missing") { board = null; grid = null; buildMissing(); }
+    else if (id === "dc24") { board = buildBoard(24); grid = null; }
     else { board = null; grid = buildGrid(id); }
     renderYears();
     if (board) applyBoard(); else applyGrid();
@@ -1118,17 +1168,24 @@
   }
   $("pwBtn").addEventListener("click", openPw);
   /* ---------- export codes ---------- */
-  function exportAll() {
-    var blocks = [];
+  function backupText() {
+    var out = ["Answer log backup, " + new Date().toLocaleString()];
     ids().forEach(function (u) {
-      var lines = ["# " + shortOf(u)];
+      var lines = [];
       for (var s = base(u); s < base(u) + TOTAL[u]; s++) {
-        var r = codes[u + "-" + s];
-        if (r && r.code) lines.push(r.code);
+        var k = solKey(u, s), r = codes[u + "-" + s] || {}, n = sols[k] || {};
+        if (!r.code && !n.text) continue;
+        lines.push(s + ". " + (r.code || "(no code)") + (r.verified ? "  [verified]" : ""));
+        if (n.text) lines.push("   Solution: " + n.text.split("\n").join("\n     "));
       }
-      if (lines.length > 1) blocks.push(lines.join("\n"));
+      if (lines.length) out.push("", "# " + shortOf(u), lines.join("\n"));
     });
-    return blocks.join("\n\n");
+    var pend = [];
+    Object.keys(sugg).forEach(function (o) {
+      suggItems(o).forEach(function (it) { pend.push(shortOf(it.u) + " " + it.s + ": " + (it.c || "") + (it.x ? " | " + it.x : "")); });
+    });
+    if (pend.length) out.push("", "# Pending suggestions", pend.join("\n"));
+    return out.join("\r\n").replace(/\r?\n/g, "\r\n") + "\r\n";
   }
   function copyText(t) {
     if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t);
@@ -1137,10 +1194,14 @@
       try { document.execCommand("copy") ? res() : rej(); } catch (e) { rej(e); } document.body.removeChild(ta);
     });
   }
-  $("copyBtn").addEventListener("click", function () {
-    var btn = this, t = exportAll(), long = t.length > 1990;
-    copyText(t).then(function () { btn.textContent = long ? "Copied (over 2000 characters)" : "Copied!"; }, function () { btn.textContent = "Could not copy"; });
-    setTimeout(function () { btn.textContent = "Export codes"; }, 2200);
+  $("backupBtn").addEventListener("click", function () {
+    var btn = this;
+    if (!isAdmin) return;
+    if (!(loaded.codes && loaded.notes)) { btn.textContent = "Still loading, try again"; setTimeout(function () { btn.textContent = "Backup (.txt)"; }, 2200); return; }
+    var url = URL.createObjectURL(new Blob(["\ufeff" + backupText()], { type: "text/plain;charset=utf-8" }));
+    var a = h("a", { href: url, download: "answer-log-backup-" + new Date().toLocaleDateString("en-CA") + ".txt" });
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
   });
   window.addEventListener("hashchange", function () { route(); if (loaded.codes) refresh(); });
 
@@ -1149,6 +1210,7 @@
     var user = null;
     try { user = await window.claude.use("user"); } catch (e) {}
     if (user) { try { if ((await user.can("data.write")) === false) canWrite = false; } catch (e) {} try { me = await user.id(); } catch (e) {} try { isAdmin = !!(await user.canEdit()); } catch (e) {} }
+    if (isAdmin) $("backupBtn").hidden = false;
     if (isAdmin && window.LOGADMIN) $("pwBtn").hidden = false;
     try { assets = await window.claude.use("assets"); } catch (e) { assets = null; }
     try { db = await window.claude.use("db"); } catch (e) { db = null; }
@@ -1168,7 +1230,7 @@
     /* only the write-ups (ids "sol-..."): the solved images live in the same collection and are big */
     var noteId = firebase.firestore.FieldPath.documentId();
     db.collection("notes").where(noteId, ">=", "sol-").where(noteId, "<", "sol.").onSnapshot(function (snap) {
-      sols = {}; snap.docs.forEach(function (d) { if (d.id.indexOf("sol-") === 0) sols[d.id.slice(4)] = d.data(); });
+      loaded.notes = true; sols = {}; snap.docs.forEach(function (d) { if (d.id.indexOf("sol-") === 0) sols[d.id.slice(4)] = d.data(); });
       updateSolBtns(); if (solCur && solEl && !solTyping()) renderSolModal();
     }, function () {});
     sub("codes", "codes", function (snap) { codes = {}; snap.docs.forEach(function (d) { codes[d.id] = d.data(); }); });
